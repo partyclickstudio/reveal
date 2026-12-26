@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Will You Be My Valentine?</title>
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fbe9ec;--ink:#6b2337;--accent:#d94f6b;--soft:#f6c9d2}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%;background:var(--bg);color:var(--ink);font-family:Poppins,system-ui,sans-serif}
+body{display:flex;justify-content:center;padding:18px 12px 40px;overflow-x:hidden}
+.card{width:100%;max-width:420px;min-height:560px;background:#fffafb;border-radius:28px;box-shadow:0 18px 50px rgba(107,35,55,.15);padding:34px 22px 28px;text-align:center;position:relative;overflow:hidden}
+.hearts{position:absolute;inset:0;pointer-events:none;z-index:0}
+.hearts span{position:absolute;color:var(--soft);font-size:28px;animation:fl 7s ease-in-out infinite}
+@keyframes fl{50%{transform:translateY(-12px) rotate(8deg)}}
+.card>*:not(.hearts){position:relative;z-index:1}
+.small{font-size:12px;letter-spacing:4px;text-transform:uppercase;color:#b07a87}
+h1{font-family:"Great Vibes",cursive;font-weight:400;font-size:50px;line-height:1.15;margin:8px 0 4px}
+.to{font-size:16px;margin-bottom:10px}
+.big{font-size:96px;line-height:1;margin:14px 0;color:var(--accent);animation:beat 1.2s infinite}
+@keyframes beat{15%{transform:scale(1.12)}30%{transform:scale(1)}}
+.q{font-size:22px;font-weight:600;margin:6px 0 22px}
+.btns{position:relative;height:130px}
+.yes,.no{position:absolute;top:10px;border:0;border-radius:30px;padding:14px 34px;font:inherit;font-weight:600;font-size:17px;cursor:pointer;transition:transform .25s}
+.yes{left:calc(50% - 150px);background:var(--accent);color:#fff;box-shadow:0 8px 18px rgba(217,79,107,.35)}
+.no{left:calc(50% + 20px);background:#fff;color:var(--ink);border:1px solid var(--soft);transition:left .25s,top .25s}
+.tease{font-size:13px;color:#b07a87;min-height:20px}
+.after{display:none}
+.after.show{display:block;animation:pop .6s}
+@keyframes pop{from{transform:scale(.7);opacity:0}}
+.after h2{font-family:"Great Vibes",cursive;font-weight:400;font-size:56px;color:var(--accent);margin:10px 0}
+.after p{font-size:16px;line-height:1.6;white-space:pre-wrap}
+.after .from{margin-top:14px;font-family:"Great Vibes",cursive;font-size:30px}
+.plan{margin-top:16px;display:inline-block;border:1px solid var(--soft);border-radius:18px;padding:12px 18px;font-size:14px;line-height:1.5}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:9}
+.maker label{display:block;text-align:left;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#b07a87;margin:14px 0 5px}
+.maker input,.maker select,.maker textarea{width:100%;border:1px solid #f0d3da;border-radius:12px;padding:11px 12px;font:inherit;font-size:16px;background:#fff;color:var(--ink)}
+.btn{display:block;width:100%;margin-top:18px;background:var(--ink);color:#fff;border:0;border-radius:30px;padding:14px;font:inherit;font-weight:600;font-size:15px}
+.btn.alt{background:var(--accent)}
+.out{margin-top:16px;display:none}
+.note{font-size:12px;color:#b07a87;margin-top:10px;line-height:1.5}
+.brand{margin-top:22px;font-size:10px;letter-spacing:3px;color:#d9b3bc;text-transform:uppercase}
+@media (prefers-reduced-motion:reduce){.big,.hearts span{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+<div class="card" id="app"></div>
+<script>
+const MAKER=true;
+const DEF={top:"A little question",title:"For You",to:"Dear Sophie,",q:"Will you be my Valentine?",yes:"Yes!",no:"No",title2:"Yay!",msg:"I knew you'd say yes. You make every day sweeter.",plan:"Dinner at 7 pm, Friday Feb 14. Dress cute!",from:"Love, Daniel",theme:"pink"};
+const TH={pink:['#fbe9ec','#6b2337','#d94f6b','#f6c9d2'],red:['#f7e6e3','#5a1a1f','#c0272d','#efc2bf'],lilac:['#f1ebf7','#4b2e63','#9b6fc4','#dccdee'],gold:['#f6f0e6','#3d2f22','#c9a26b','#ead9bd']};
+const TEASE=["Are you sure?","Really sure?","Think again!","Nice try!","You can't catch me!","Pretty please?","Just say yes"];
+function readData(){try{const h=location.hash.slice(1);if(!h)return null;return Object.assign({},DEF,JSON.parse(decodeURIComponent(escape(atob(h.replace(/-/g,'+').replace(/_/g,'/'))))))}catch(e){return null}}
+function enc(o){return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function esc(s){return String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function theme(t){const c=TH[t]||TH.pink,r=document.documentElement.style;['--bg','--ink','--accent','--soft'].forEach((k,i)=>r.setProperty(k,c[i]))}
+function hearts(){const p=[[6,10],[84,6],[90,44],[3,58],[12,86],[82,82]];return '<div class="hearts">'+p.map((q,i)=>`<span style="left:${q[0]}%;top:${q[1]}%;animation-delay:${i}s;font-size:${22+i%3*8}px">♥</span>`).join('')+'</div>'}
+function showReveal(d,preview){
+  theme(d.theme);
+  app.innerHTML=hearts()+`<div id="ask"><div class="small">${esc(d.top)}</div><h1>${esc(d.title)}</h1><div class="to">${esc(d.to)}</div><div class="big">♥</div>
+  <div class="q">${esc(d.q)}</div><div class="btns" id="btns"><button class="yes" id="yes">${esc(d.yes)}</button><button class="no" id="no">${esc(d.no)}</button></div><div class="tease" id="tease"></div></div>
+  <div class="after" id="after"><div class="big">♥</div><h2>${esc(d.title2)}</h2><p>${esc(d.msg)}</p>${d.plan?`<div class="plan">${esc(d.plan)}</div>`:''}<div class="from">${esc(d.from)}</div></div>
+  ${preview?'<button class="btn alt" id="back">Back to editor</button>':''}<div class="brand">PartyClickStudio</div>`;
+  const no=document.getElementById('no'),yes=document.getElementById('yes'),box=document.getElementById('btns');let n=0,sc=1;
+  const run=e=>{if(e)e.preventDefault();const W=box.clientWidth-no.offsetWidth,H=box.clientHeight-no.offsetHeight;no.style.left=Math.random()*W+'px';no.style.top=Math.random()*H+'px';
+    document.getElementById('tease').textContent=TEASE[n%TEASE.length];n++;sc=Math.min(1.8,sc+.12);yes.style.transform=`scale(${sc})`};
+  no.addEventListener('mouseenter',run);no.addEventListener('touchstart',run,{passive:false});no.addEventListener('click',run);
+  yes.onclick=()=>{document.getElementById('ask').style.display='none';document.getElementById('after').classList.add('show');confetti()};
+  if(preview)document.getElementById('back').onclick=()=>showMaker(d);
+}
+function confetti(){const cv=document.getElementById('confetti'),c=cv.getContext('2d');cv.width=innerWidth;cv.height=innerHeight;const st=getComputedStyle(document.documentElement);const cols=[st.getPropertyValue('--accent'),st.getPropertyValue('--soft'),'#ffffff','#f3b6c4'];
+  const ps=Array.from({length:120},()=>({x:Math.random()*cv.width,y:-20-Math.random()*cv.height*.6,s:10+Math.random()*14,vy:1.5+Math.random()*2.5,vx:-1+Math.random()*2,a:Math.random()*6,va:-.05+Math.random()*.1,col:cols[Math.floor(Math.random()*cols.length)]}));
+  let f=0;(function tick(){c.clearRect(0,0,cv.width,cv.height);ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.a+=p.va;c.save();c.translate(p.x,p.y);c.rotate(p.a);c.fillStyle=p.col;c.font=p.s+'px serif';c.fillText('♥',0,0);c.restore()});if(++f<380)requestAnimationFrame(tick);else c.clearRect(0,0,cv.width,cv.height)})()}
+function showMaker(d){
+  d=d||Object.assign({},DEF);theme(d.theme);
+  const f=(id,l,v,ta)=>`<label>${l}</label>`+(ta?`<textarea id="${id}" rows="2">${esc(v)}</textarea>`:`<input id="${id}" value="${esc(v)}">`);
+  app.innerHTML=`<div class="maker"><div class="small">Valentine card link maker</div><h1 style="font-size:44px">Create your link</h1>
+  <p class="note">Type your words, tap Preview, then copy your link and send it by text, WhatsApp or email.</p>
+  ${f('f_top','Small top line',d.top)}${f('f_title','Main title',d.title)}${f('f_to','To',d.to)}${f('f_q','Your question',d.q)}
+  <div style="display:flex;gap:10px"><div style="flex:1">${f('f_yes','Yes button',d.yes)}</div><div style="flex:1">${f('f_no','No button (it runs away)',d.no)}</div></div>
+  ${f('f_title2','Big word after Yes',d.title2)}${f('f_msg','Your message',d.msg,1)}${f('f_plan','Date plan (optional)',d.plan,1)}${f('f_from','From',d.from)}
+  <label>Colours</label><select id="f_theme"><option value="pink">Pink</option><option value="red">Red</option><option value="lilac">Lilac</option><option value="gold">Gold</option></select>
+  <button class="btn" id="prev">Preview</button><button class="btn alt" id="make">Create my link</button>
+  <div class="out" id="out"><label>Your link</label><input id="link" readonly><button class="btn" id="copy">Copy link</button>
+  <p class="note">Send it and wait for the Yes!</p></div><div class="brand">PartyClickStudio</div></div>`;
+  const $=i=>document.getElementById(i);$('f_theme').value=d.theme;$('f_theme').onchange=()=>theme($('f_theme').value);
+  const get=()=>({top:$('f_top').value,title:$('f_title').value,to:$('f_to').value,q:$('f_q').value,yes:$('f_yes').value,no:$('f_no').value,title2:$('f_title2').value,msg:$('f_msg').value,plan:$('f_plan').value,from:$('f_from').value,theme:$('f_theme').value});
+  $('prev').onclick=()=>{scrollTo(0,0);showReveal(get(),true)};
+  $('make').onclick=()=>{$('link').value=(MAKER?new URL('valentine.html',location.href).href:location.href.split('#')[0])+'#'+enc(get());$('out').style.display='block'};
+  $('copy').onclick=()=>{const i=$('link');i.select();try{navigator.clipboard.writeText(i.value)}catch(e){document.execCommand('copy')}$('copy').textContent='Copied!'};
+}
+function showEmpty(){app.innerHTML=hearts()+'<div class="small">Valentine card</div><h1>Nothing here yet</h1><p class="note">This link is empty. Please ask the sender for the full link.</p><div class="brand">PartyClickStudio</div>'}
+const data=readData();if(data)showReveal(data,false);else if(MAKER)showMaker();else showEmpty();
+</script>
+</body>
+</html>

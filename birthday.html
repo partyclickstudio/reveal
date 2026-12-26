@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Happy Birthday</title>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3eefb;--ink:#3d2f5c;--accent:#8a6fd1;--box:#e8a0b4;--rib:#c9a26b}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%;background:var(--bg);color:var(--ink);font-family:Poppins,system-ui,sans-serif}
+body{display:flex;justify-content:center;padding:18px 12px 40px;overflow-x:hidden}
+.card{width:100%;max-width:420px;min-height:600px;background:#fffdfd;border-radius:28px;box-shadow:0 18px 50px rgba(61,47,92,.14);padding:32px 20px 26px;text-align:center;position:relative;overflow:hidden}
+.small{font-size:12px;letter-spacing:4px;text-transform:uppercase;color:#9a8fb3}
+h1{font-family:"Great Vibes",cursive;font-weight:400;font-size:52px;line-height:1.15;margin:6px 0 2px;white-space:nowrap}
+.to{font-size:16px;margin-bottom:14px}
+.stage{position:relative;height:300px;display:flex;align-items:flex-end;justify-content:center}
+.gift{position:relative;width:190px;height:170px;cursor:pointer;margin-bottom:20px}
+.gift .b{position:absolute;left:0;right:0;bottom:0;height:130px;background:var(--box);border-radius:10px}
+.gift .l{position:absolute;left:-10px;right:-10px;top:10px;height:44px;background:var(--box);filter:brightness(.92);border-radius:10px;transition:transform .8s cubic-bezier(.3,1.6,.5,1),opacity .8s;z-index:2}
+.gift .v{position:absolute;left:50%;top:10px;bottom:0;width:26px;margin-left:-13px;background:var(--rib);z-index:3}
+.gift .h{position:absolute;left:0;right:0;bottom:50px;height:22px;background:var(--rib)}
+.gift .bow{position:absolute;left:50%;top:-22px;width:70px;height:40px;margin-left:-35px;z-index:4;transition:transform .8s,opacity .8s}
+.gift .bow:before,.gift .bow:after{content:"";position:absolute;top:0;width:34px;height:34px;border:8px solid var(--rib);border-radius:50% 50% 0 50%}
+.gift .bow:before{left:0;transform:rotate(-20deg)}.gift .bow:after{right:0;transform:scaleX(-1) rotate(-20deg)}
+.gift.open .l,.gift.open .bow,.gift.open .v{transform:translateY(-160px) rotate(-25deg);opacity:0}
+.gift.open{animation:shake .4s}
+@keyframes shake{25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}
+.cake{position:absolute;bottom:20px;left:50%;width:240px;margin-left:-120px;opacity:0;transform:translateY(30px);transition:all .8s .4s;pointer-events:none}
+.cake.show{opacity:1;transform:none;pointer-events:auto}
+.tier{margin:0 auto;border-radius:12px 12px 8px 8px;position:relative}
+.t1{width:170px;height:62px;background:#f6d7e0}.t2{width:230px;height:76px;background:#f0c2d0;margin-top:-2px}
+.tier:before{content:"";position:absolute;left:0;right:0;top:0;height:16px;background:#fff;border-radius:12px 12px 20px 20px;opacity:.9}
+.age{position:absolute;left:0;right:0;top:24px;font-family:"Great Vibes",cursive;font-size:40px;color:var(--ink)}
+.plate{width:260px;height:12px;background:#e6e0ef;border-radius:6px;margin:0 auto}
+.cands{display:flex;justify-content:center;gap:16px;height:70px;align-items:flex-end;margin-bottom:-4px}
+.cd{width:12px;height:44px;border-radius:4px;background:repeating-linear-gradient(45deg,#fff 0 6px,var(--accent) 6px 12px);position:relative;cursor:pointer}
+.cd .fl{position:absolute;left:50%;top:-26px;width:16px;height:24px;margin-left:-8px;background:radial-gradient(circle at 50% 70%,#fff6c2,#ffb52e 60%,#ff7b2e);border-radius:50% 50% 50% 50%/60% 60% 40% 40%;animation:fk .3s infinite alternate}
+@keyframes fk{to{transform:scaleY(1.12) rotate(3deg)}}
+.cd.off .fl{display:none}
+.cd.off:after{content:"";position:absolute;left:50%;top:-22px;width:4px;height:18px;margin-left:-2px;background:linear-gradient(transparent,#bbb);opacity:.6}
+.hint{font-size:14px;color:#9a8fb3;min-height:22px;margin-top:10px}
+.after{opacity:0;transition:opacity 1s;margin-top:8px}
+.after.show{opacity:1}
+.after h2{font-family:"Great Vibes",cursive;font-weight:400;font-size:50px;color:var(--accent);line-height:1.1}
+.after p{font-size:15px;line-height:1.6;margin-top:6px;white-space:pre-wrap}
+.after .from{font-family:"Great Vibes",cursive;font-size:30px;margin-top:8px}
+.again{margin-top:10px;background:none;border:1px solid var(--accent);color:var(--ink);border-radius:30px;padding:9px 20px;font:inherit;font-size:13px}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:9}
+.maker label{display:block;text-align:left;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#9a8fb3;margin:14px 0 5px}
+.maker input,.maker select,.maker textarea{width:100%;border:1px solid #e2dbef;border-radius:12px;padding:11px 12px;font:inherit;font-size:16px;background:#fff;color:var(--ink)}
+.btn{display:block;width:100%;margin-top:18px;background:var(--ink);color:#fff;border:0;border-radius:30px;padding:14px;font:inherit;font-weight:600;font-size:15px}
+.btn.alt{background:var(--accent)}
+.out{margin-top:16px;display:none}
+.note{font-size:12px;color:#9a8fb3;margin-top:10px;line-height:1.5}
+.brand{margin-top:22px;font-size:10px;letter-spacing:3px;color:#cfc6df;text-transform:uppercase}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+<div class="card" id="app"></div>
+<script>
+const MAKER=false;
+const DEF={top:"A surprise for you",title:"Happy Birthday",to:"For Emma",age:"30",candles:5,big:"Happy Birthday, Emma!",msg:"Wishing you a year full of laughter, adventures and cake. You deserve the very best!",from:"Love, Mia",theme:"lilac"};
+const TH={lilac:['#f3eefb','#3d2f5c','#8a6fd1','#e8a0b4','#c9a26b'],pink:['#fbecef','#5b2a35','#d94f6b','#f2b8c6','#c9a26b'],blue:['#eaf1f8','#22324a','#4f7fb5','#8fb6dc','#f0c36a'],gold:['#f6f0e6','#3d2f22','#b38a55','#2f2a26','#c9a26b']};
+function readData(){try{const h=location.hash.slice(1);if(!h)return null;return Object.assign({},DEF,JSON.parse(decodeURIComponent(escape(atob(h.replace(/-/g,'+').replace(/_/g,'/'))))))}catch(e){return null}}
+function enc(o){return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function esc(s){return String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function theme(t){const c=TH[t]||TH.lilac,r=document.documentElement.style;['--bg','--ink','--accent','--box','--rib'].forEach((k,i)=>r.setProperty(k,c[i]))}
+function showReveal(d,preview){
+  theme(d.theme);const n=Math.max(1,Math.min(9,+d.candles||5));
+  app.innerHTML=`<div class="small">${esc(d.top)}</div><h1>${esc(d.title)}</h1><div class="to">${esc(d.to)}</div>
+  <div class="stage"><div class="gift" id="gift"><div class="b"></div><div class="h"></div><div class="v"></div><div class="l"></div><div class="bow"></div></div>
+  <div class="cake" id="cake"><div class="cands">${Array.from({length:n},()=>'<div class="cd"><div class="fl"></div></div>').join('')}</div><div class="tier t1"><div class="age">${esc(d.age)}</div></div><div class="tier t2"></div><div class="plate"></div></div></div>
+  <div class="hint" id="hint">Tap the gift to open it</div>
+  <div class="after" id="after"><h2>${esc(d.big)}</h2><p>${esc(d.msg)}</p><div class="from">${esc(d.from)}</div><button class="again" id="again">Open again</button></div>
+  ${preview?'<button class="btn alt" id="back">Back to editor</button>':''}<div class="brand">PartyClickStudio</div>`;
+  const h=app.querySelector('h1');let f=52;while(h.scrollWidth>h.clientWidth&&f>26){f-=2;h.style.fontSize=f+'px'}
+  const g=document.getElementById('gift'),ck=document.getElementById('cake'),hint=document.getElementById('hint');let left=n;
+  g.onclick=()=>{if(g.classList.contains('open'))return;g.classList.add('open');setTimeout(()=>{g.style.display='none';ck.classList.add('show');hint.textContent='Make a wish, then tap each candle to blow it out'},800)};
+  ck.querySelectorAll('.cd').forEach(c=>c.onclick=()=>{if(c.classList.contains('off'))return;c.classList.add('off');left--;
+    if(!left){hint.textContent='';document.getElementById('after').classList.add('show');confetti()}});
+  document.getElementById('again').onclick=()=>showReveal(d,preview);
+  if(preview)document.getElementById('back').onclick=()=>showMaker(d);
+}
+function confetti(){const cv=document.getElementById('confetti'),c=cv.getContext('2d');cv.width=innerWidth;cv.height=innerHeight;const st=getComputedStyle(document.documentElement);const cols=[st.getPropertyValue('--accent'),st.getPropertyValue('--box'),st.getPropertyValue('--rib'),'#ffffff','#8fd3c7'];
+  const ps=Array.from({length:170},()=>({x:Math.random()*cv.width,y:-20-Math.random()*cv.height*.5,w:6+Math.random()*6,h:8+Math.random()*8,vy:2+Math.random()*3,vx:-1+Math.random()*2,a:Math.random()*6,va:-.1+Math.random()*.2,col:cols[Math.floor(Math.random()*cols.length)]}));
+  let f=0;(function tick(){c.clearRect(0,0,cv.width,cv.height);ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.a+=p.va;c.save();c.translate(p.x,p.y);c.rotate(p.a);c.fillStyle=p.col;c.fillRect(-p.w/2,-p.h/2,p.w,p.h);c.restore()});if(++f<340)requestAnimationFrame(tick);else c.clearRect(0,0,cv.width,cv.height)})()}
+function showMaker(d){
+  d=d||Object.assign({},DEF);theme(d.theme);
+  const f=(id,l,v,ta)=>`<label>${l}</label>`+(ta?`<textarea id="${id}" rows="3">${esc(v)}</textarea>`:`<input id="${id}" value="${esc(v)}">`);
+  app.innerHTML=`<div class="maker"><div class="small">Birthday card link maker</div><h1 style="font-size:44px">Create your link</h1>
+  <p class="note">Type your words, tap Preview, then copy your link and send it by text, WhatsApp or email.</p>
+  ${f('f_top','Small top line',d.top)}${f('f_title','Main title',d.title)}${f('f_to','To',d.to)}
+  <div style="display:flex;gap:10px"><div style="flex:1">${f('f_age','Number on the cake',d.age)}</div><div style="flex:1"><label>Candles (1 to 9)</label><input id="f_candles" type="number" min="1" max="9" value="${esc(d.candles)}"></div></div>
+  ${f('f_big','Big wish after the candles',d.big)}${f('f_msg','Your message',d.msg,1)}${f('f_from','From',d.from)}
+  <label>Colours</label><select id="f_theme"><option value="lilac">Lilac & pink</option><option value="pink">Pink & red</option><option value="blue">Blue & yellow</option><option value="gold">Black & gold</option></select>
+  <button class="btn" id="prev">Preview</button><button class="btn alt" id="make">Create my link</button>
+  <div class="out" id="out"><label>Your link</label><input id="link" readonly><button class="btn" id="copy">Copy link</button>
+  <p class="note">Send it on the big day!</p></div><div class="brand">PartyClickStudio</div></div>`;
+  const $=i=>document.getElementById(i);$('f_theme').value=d.theme;$('f_theme').onchange=()=>theme($('f_theme').value);
+  const get=()=>({top:$('f_top').value,title:$('f_title').value,to:$('f_to').value,age:$('f_age').value,candles:+$('f_candles').value,big:$('f_big').value,msg:$('f_msg').value,from:$('f_from').value,theme:$('f_theme').value});
+  $('prev').onclick=()=>{scrollTo(0,0);showReveal(get(),true)};
+  $('make').onclick=()=>{$('link').value=(MAKER?new URL('../',location.href).href:location.href.split('#')[0])+'#'+enc(get());$('out').style.display='block'};
+  $('copy').onclick=()=>{const i=$('link');i.select();try{navigator.clipboard.writeText(i.value)}catch(e){document.execCommand('copy')}$('copy').textContent='Copied!'};
+}
+function showEmpty(){app.innerHTML='<div class="small">Birthday card</div><h1>Nothing here yet</h1><p class="note">This link is empty. Please ask the sender for the full link.</p><div class="brand">PartyClickStudio</div>'}
+const data=readData();if(data)showReveal(data,false);else if(MAKER)showMaker();else showEmpty();
+</script>
+</body>
+</html>

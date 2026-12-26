@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Reasons Why I Love You</title>
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Caveat:wght@500&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f7ece9;--ink:#5b2a35;--accent:#c95a72;--card:#fff6f3}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%;background:var(--bg);color:var(--ink);font-family:Poppins,system-ui,sans-serif}
+body{display:flex;justify-content:center;padding:18px 12px 40px;overflow-x:hidden}
+.card{width:100%;max-width:420px;background:#fffdfc;border-radius:28px;box-shadow:0 18px 50px rgba(91,42,53,.14);padding:30px 20px 26px;text-align:center}
+.small{font-size:12px;letter-spacing:4px;text-transform:uppercase;color:#a9808a}
+h1{font-family:"Great Vibes",cursive;font-weight:400;font-size:46px;line-height:1.15;margin:6px 0 2px;white-space:nowrap}
+.to{font-size:15px;margin-bottom:18px}
+.deck{position:relative;height:330px;margin:0 auto;max-width:320px;perspective:900px;cursor:pointer;user-select:none;-webkit-user-select:none}
+.c{position:absolute;inset:0;border-radius:22px;background:var(--card);box-shadow:0 10px 26px rgba(91,42,53,.14);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:26px;border:1px solid #f0d8d3}
+.c.b1{transform:rotate(-4deg) translateY(6px)}.c.b2{transform:rotate(3deg) translateY(10px)}
+.c.top{transition:transform .55s,opacity .55s}
+.c.top.fly{transform:translateX(130%) rotate(18deg);opacity:0}
+.c .n{font-size:12px;letter-spacing:3px;text-transform:uppercase;color:#a9808a}
+.c .h{font-size:34px;color:var(--accent);margin:6px 0}
+.c .t{font-family:Caveat,cursive;font-size:30px;line-height:1.25}
+.c.cover .t{font-family:"Great Vibes",cursive;font-size:44px}
+.prog{height:6px;background:#f3e1dd;border-radius:3px;margin:20px auto 6px;max-width:320px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--accent);width:0;transition:width .4s}
+.cnt{font-size:12px;color:#a9808a}
+.hint{font-size:13px;color:#a9808a;margin-top:10px}
+.again{margin-top:12px;background:none;border:1px solid var(--accent);color:var(--ink);border-radius:30px;padding:9px 20px;font:inherit;font-size:13px;display:none}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:9}
+.maker label{display:block;text-align:left;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#a9808a;margin:14px 0 5px}
+.maker input,.maker select,.maker textarea{width:100%;border:1px solid #efd6d0;border-radius:12px;padding:11px 12px;font:inherit;font-size:16px;background:#fff;color:var(--ink)}
+.btn{display:block;width:100%;margin-top:18px;background:var(--ink);color:#fff;border:0;border-radius:30px;padding:14px;font:inherit;font-weight:600;font-size:15px}
+.btn.alt{background:var(--accent)}
+.out{margin-top:16px;display:none}
+.note{font-size:12px;color:#a9808a;margin-top:10px;line-height:1.5}
+.brand{margin-top:22px;font-size:10px;letter-spacing:3px;color:#d7b9bf;text-transform:uppercase}
+@media (prefers-reduced-motion:reduce){.c.top{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+<div class="card" id="app"></div>
+<script>
+const MAKER=true;
+const R=["The way you laugh at your own jokes","You always save me the last bite","How you hold my hand in the car","Your sleepy morning voice","You make every ordinary day fun","The way you look at me","You believe in me, even when I don't","Our silly dance parties in the kitchen","You remember the little things","You are my favorite place to be"];
+const DEF={top:"Tap the cards",title:"Reasons I Love You",to:"For Sophie",from:"Love, Daniel",cover:"Open me",end:"And a million more...",reasons:R.join("\n"),theme:"rose"};
+const TH={rose:['#f7ece9','#5b2a35','#c95a72','#fff6f3'],red:['#f6e4e1','#561a1f','#c0272d','#fff7f5'],sage:['#eef0e8','#3f4a3c','#7f9472','#fbfcf7'],navy:['#e9edf2','#22324a','#b8975a','#fbfaf6']};
+function readData(){try{const h=location.hash.slice(1);if(!h)return null;return Object.assign({},DEF,JSON.parse(decodeURIComponent(escape(atob(h.replace(/-/g,'+').replace(/_/g,'/'))))))}catch(e){return null}}
+function enc(o){return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function esc(s){return String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function theme(t){const c=TH[t]||TH.rose,r=document.documentElement.style;['--bg','--ink','--accent','--card'].forEach((k,i)=>r.setProperty(k,c[i]))}
+function showReveal(d,preview){
+  theme(d.theme);const L=String(d.reasons||'').split('\n').map(s=>s.trim()).filter(Boolean).slice(0,100);
+  const cards=[{n:'',h:'♥',t:d.cover,cover:1}].concat(L.map((r,i)=>({n:'Reason '+(i+1),h:'♥',t:r}))).concat([{n:'',h:'♥',t:d.end,cover:1,last:1}]);
+  let i=0;
+  app.innerHTML=`<div class="small">${esc(d.top)}</div><h1>${esc(d.title)}</h1><div class="to">${esc(d.to)}</div>
+  <div class="deck" id="deck"></div><div class="prog"><i id="pg"></i></div><div class="cnt" id="cnt"></div><div class="hint" id="hint">Tap the card to see the next reason</div>
+  <button class="again" id="again">Start again</button>${preview?'<button class="btn alt" id="back">Back to editor</button>':''}<div class="brand">PartyClickStudio</div>`;
+  const h=app.querySelector('h1');let f=46;while(h.scrollWidth>h.clientWidth&&f>24){f-=2;h.style.fontSize=f+'px'}
+  const deck=document.getElementById('deck');
+  const face=c=>`<span class="n">${esc(c.n)}</span><span class="h">${c.h}</span><span class="t">${esc(c.t)}</span>${c.last?`<span class="t" style="font-size:26px;margin-top:8px">${esc(d.from)}</span>`:''}`;
+  function draw(){deck.innerHTML=`${i<cards.length-2?'<div class="c b2"></div>':''}${i<cards.length-1?'<div class="c b1"></div>':''}<div class="c top${cards[i].cover?' cover':''}">${face(cards[i])}</div>`;
+    document.getElementById('pg').style.width=(i/(cards.length-1)*100)+'%';document.getElementById('cnt').textContent=L.length?(Math.min(Math.max(i,0),L.length)+' of '+L.length):''}
+  draw();
+  deck.onclick=()=>{if(i>=cards.length-1)return;const t=deck.querySelector('.top');t.classList.add('fly');setTimeout(()=>{i++;draw();if(i===cards.length-1){document.getElementById('hint').textContent='';document.getElementById('again').style.display='inline-block';confetti()}},380)};
+  document.getElementById('again').onclick=()=>showReveal(d,preview);
+  if(preview)document.getElementById('back').onclick=()=>showMaker(d);
+}
+function confetti(){const cv=document.getElementById('confetti'),c=cv.getContext('2d');cv.width=innerWidth;cv.height=innerHeight;const st=getComputedStyle(document.documentElement);const cols=[st.getPropertyValue('--accent'),'#f3c3cd','#ffffff','#e8a0b0'];
+  const ps=Array.from({length:110},()=>({x:Math.random()*cv.width,y:-20-Math.random()*cv.height*.6,s:10+Math.random()*14,vy:1.5+Math.random()*2.5,vx:-1+Math.random()*2,a:Math.random()*6,va:-.05+Math.random()*.1,col:cols[Math.floor(Math.random()*cols.length)]}));
+  let f=0;(function tick(){c.clearRect(0,0,cv.width,cv.height);ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.a+=p.va;c.save();c.translate(p.x,p.y);c.rotate(p.a);c.fillStyle=p.col;c.font=p.s+'px serif';c.fillText('♥',0,0);c.restore()});if(++f<360)requestAnimationFrame(tick);else c.clearRect(0,0,cv.width,cv.height)})()}
+function showMaker(d){
+  d=d||Object.assign({},DEF);theme(d.theme);
+  const f=(id,l,v)=>`<label>${l}</label><input id="${id}" value="${esc(v)}">`;
+  app.innerHTML=`<div class="maker"><div class="small">Reasons card link maker</div><h1 style="font-size:44px">Create your link</h1>
+  <p class="note">Write your reasons, tap Preview, then copy your link and send it by text, WhatsApp or email.</p>
+  ${f('f_top','Small top line',d.top)}${f('f_title','Main title',d.title)}${f('f_to','To',d.to)}${f('f_from','From',d.from)}${f('f_cover','First card text',d.cover)}
+  <label>Your reasons (one on each line, up to 100)</label><textarea id="f_reasons" rows="9">${esc(d.reasons)}</textarea>
+  ${f('f_end','Last card text',d.end)}
+  <label>Colours</label><select id="f_theme"><option value="rose">Rose</option><option value="red">Red</option><option value="sage">Sage</option><option value="navy">Navy</option></select>
+  <button class="btn" id="prev">Preview</button><button class="btn alt" id="make">Create my link</button>
+  <div class="out" id="out"><label>Your link</label><input id="link" readonly><button class="btn" id="copy">Copy link</button>
+  <p class="note">Only people with your link can see your reasons.</p></div><div class="brand">PartyClickStudio</div></div>`;
+  const $=i=>document.getElementById(i);$('f_theme').value=d.theme;$('f_theme').onchange=()=>theme($('f_theme').value);
+  const get=()=>({top:$('f_top').value,title:$('f_title').value,to:$('f_to').value,from:$('f_from').value,cover:$('f_cover').value,end:$('f_end').value,reasons:$('f_reasons').value,theme:$('f_theme').value});
+  $('prev').onclick=()=>{scrollTo(0,0);showReveal(get(),true)};
+  $('make').onclick=()=>{$('link').value=(MAKER?new URL('reasons.html',location.href).href:location.href.split('#')[0])+'#'+enc(get());$('out').style.display='block'};
+  $('copy').onclick=()=>{const i=$('link');i.select();try{navigator.clipboard.writeText(i.value)}catch(e){document.execCommand('copy')}$('copy').textContent='Copied!'};
+}
+function showEmpty(){app.innerHTML='<div class="small">Reasons card</div><h1>Nothing here yet</h1><p class="note">This link is empty. Please ask the sender for the full link.</p><div class="brand">PartyClickStudio</div>'}
+const data=readData();if(data)showReveal(data,false);else if(MAKER)showMaker();else showEmpty();
+</script>
+</body>
+</html>
