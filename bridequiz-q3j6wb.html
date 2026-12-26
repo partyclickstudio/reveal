@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>How Well Do You Know the Bride?</title>
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f7ece8;--ink:#4a2f2f;--accent:#c98a7a;--soft:#f2dcd5}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%;background:var(--bg);color:var(--ink);font-family:Poppins,system-ui,sans-serif}
+body{display:flex;justify-content:center;padding:18px 12px 40px;overflow-x:hidden}
+.card{width:100%;max-width:420px;min-height:600px;background:#fffdfb;border-radius:28px;box-shadow:0 18px 50px rgba(74,47,47,.14);padding:30px 20px 24px;text-align:center;position:relative;overflow:hidden}
+.small{font-size:12px;letter-spacing:4px;text-transform:uppercase;color:#a98680}
+h1{font-family:"Great Vibes",cursive;font-weight:400;font-size:46px;line-height:1.15;margin:8px 0 4px}
+.sub{font-size:15px;margin-bottom:16px}
+.ring{font-size:66px;margin:10px 0}
+.name{width:100%;border:1px solid var(--soft);border-radius:14px;padding:14px;font:inherit;font-size:17px;text-align:center;margin-top:6px;color:var(--ink)}
+.go{display:block;width:100%;margin-top:14px;background:var(--accent);color:#fff;border:0;border-radius:30px;padding:15px;font:inherit;font-weight:600;font-size:16px;cursor:pointer}
+.top{display:flex;justify-content:space-between;font-size:13px;color:#a98680;margin-bottom:8px}
+.bar{height:6px;background:var(--soft);border-radius:3px;overflow:hidden;margin-bottom:22px}.bar i{display:block;height:100%;background:var(--accent);transition:width .4s}
+.q{font-size:21px;font-weight:600;line-height:1.4;margin-bottom:20px;min-height:60px}
+.opt{display:block;width:100%;text-align:left;border:1px solid var(--soft);background:#fff;border-radius:16px;padding:14px 16px;font:inherit;font-size:16px;margin-bottom:10px;color:var(--ink);cursor:pointer;transition:background .25s}
+.opt.right{background:#d9ecd6;border-color:#8fc289}.opt.wrong{background:#f6d4d4;border-color:#e09a9a}
+.res h2{font-family:"Great Vibes",cursive;font-weight:400;font-size:52px;color:var(--accent);line-height:1.1;margin:6px 0}
+.score{font-size:64px;font-weight:600;line-height:1;margin:10px 0}
+.res p{font-size:15px;line-height:1.6}
+.shot{margin-top:14px;display:inline-block;border:1px dashed var(--accent);border-radius:16px;padding:10px 16px;font-size:13px}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:9}
+.maker{text-align:left}.maker .small,.maker h1,.maker>.note{text-align:center}
+.maker label{display:block;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#a98680;margin:12px 0 5px}
+.maker input,.maker select,.maker textarea{width:100%;border:1px solid #ecd6cf;border-radius:12px;padding:11px 12px;font:inherit;font-size:16px;background:#fff;color:var(--ink)}
+.qq{border:1px dashed #e6cbc3;border-radius:16px;padding:4px 12px 12px;margin-top:12px;position:relative}
+.qq .o{display:flex;gap:8px;align-items:center;margin-top:6px}.qq .o input[type=radio]{width:auto;flex:none}
+.rmv{position:absolute;right:10px;top:10px;background:none;border:0;color:#a98680;font:inherit;font-size:12px;text-decoration:underline}
+.btn{display:block;width:100%;margin-top:18px;background:var(--ink);color:#fff;border:0;border-radius:30px;padding:14px;font:inherit;font-weight:600;font-size:15px}
+.btn.alt{background:var(--accent)}.btn.line{background:none;color:var(--ink);border:1px solid var(--accent)}
+.out{margin-top:16px;display:none}
+.note{font-size:12px;color:#a98680;margin-top:10px;line-height:1.5}
+.brand{margin-top:20px;font-size:10px;letter-spacing:3px;color:#d6bdb6;text-transform:uppercase;text-align:center}
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+<div class="card" id="app"></div>
+<script>
+const MAKER=true;
+const DEF={top:"Bridal shower game",title:"How Well Do You Know the Bride?",bride:"Sarah",theme:"blush",
+qs:[["Where did Sarah and Jake meet?",["At college","At a coffee shop","At work","On a trip"],1],["What is Sarah's favorite flower?",["Roses","Peonies","Tulips","Sunflowers"],1],["Who said I love you first?",["Sarah","Jake"],1],["What is Sarah's go-to coffee order?",["Iced latte","Black coffee","Cappuccino","She drinks tea"],0],["Where is the honeymoon?",["Hawaii","Italy","Greece","Bali"],2],["What is Sarah's hidden talent?",["Singing","Baking","Juggling","Painting"],1],["How long have they been together?",["2 years","4 years","6 years","8 years"],1],["What will Sarah never eat?",["Mushrooms","Olives","Sushi","Spicy food"],1]],
+hi:"Bride's Bestie",mid:"Great Friend",lo:"Just Getting to Know Her"};
+const TH={blush:['#f7ece8','#4a2f2f','#c98a7a','#f2dcd5'],sage:['#eef0e8','#3f4a3c','#7f9472','#dfe6d6'],navy:['#e9edf2','#22324a','#b8975a','#dfe5ee'],black:['#efede9','#1f1f1f','#b8975a','#e6e1d8']};
+function readData(){try{const h=location.hash.slice(1);if(!h)return null;return Object.assign({},DEF,JSON.parse(decodeURIComponent(escape(atob(h.replace(/-/g,'+').replace(/_/g,'/'))))))}catch(e){return null}}
+function enc(o){return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function esc(s){return String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function theme(t){const c=TH[t]||TH.blush,r=document.documentElement.style;['--bg','--ink','--accent','--soft'].forEach((k,i)=>r.setProperty(k,c[i]))}
+function fit(){const h=app.querySelector('h1');if(!h)return;h.style.whiteSpace='normal'}
+function showReveal(d,preview){
+  theme(d.theme);const Q=(d.qs||[]).filter(q=>q[0]&&q[1]&&q[1].filter(Boolean).length>1).slice(0,20);let i=0,sc=0,who='';
+  app.innerHTML=`<div class="small">${esc(d.top)}</div><h1>${esc(d.title)}</h1><div class="sub">${Q.length} questions about ${esc(d.bride)}</div><div class="ring">💍</div>
+  <input class="name" id="nm" placeholder="Type your name"><button class="go" id="go">Start the quiz</button>
+  ${preview?'<button class="btn line" id="back">Back to editor</button>':''}<div class="brand">PartyClickStudio</div>`;
+  if(preview)document.getElementById('back').onclick=()=>showMaker(d);
+  document.getElementById('go').onclick=()=>{who=document.getElementById('nm').value.trim();ask()};
+  function ask(){if(i>=Q.length)return done();const q=Q[i];
+    app.innerHTML=`<div class="top"><span>Question ${i+1} of ${Q.length}</span><span>Score ${sc}</span></div><div class="bar"><i style="width:${i/Q.length*100}%"></i></div>
+    <div class="q">${esc(q[0])}</div>${q[1].map((o,j)=>o?`<button class="opt" data-j="${j}">${esc(o)}</button>`:'').join('')}<div class="brand">PartyClickStudio</div>`;
+    let lock=false;app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(lock)return;lock=true;const j=+b.dataset.j;
+      if(j===+q[2]){b.classList.add('right');sc++}else{b.classList.add('wrong');const r=app.querySelector(`.opt[data-j="${q[2]}"]`);if(r)r.classList.add('right')}
+      setTimeout(()=>{i++;ask()},1100)})}
+  function done(){const p=Q.length?sc/Q.length:0;const t=p>=.8?d.hi:p>=.5?d.mid:d.lo;
+    app.innerHTML=`<div class="small">${esc(d.top)}</div><div class="ring">${p>=.8?'👑':p>=.5?'💐':'🥂'}</div><div class="res">${who?`<p>${esc(who)}, you scored</p>`:'<p>You scored</p>'}<div class="score">${sc}/${Q.length}</div><h2>${esc(t)}</h2>
+    <p>Thanks for celebrating ${esc(d.bride)}!</p><div class="shot">Take a screenshot and show the bride</div></div>
+    <button class="go" id="again">Play again</button>${preview?'<button class="btn line" id="back">Back to editor</button>':''}<div class="brand">PartyClickStudio</div>`;
+    confetti();document.getElementById('again').onclick=()=>showReveal(d,preview);if(preview)document.getElementById('back').onclick=()=>showMaker(d)}
+}
+function confetti(){const cv=document.getElementById('confetti'),c=cv.getContext('2d');cv.width=innerWidth;cv.height=innerHeight;const st=getComputedStyle(document.documentElement);const cols=[st.getPropertyValue('--accent'),st.getPropertyValue('--soft'),'#ffffff','#e7c48f'];
+  const ps=Array.from({length:150},()=>({x:Math.random()*cv.width,y:-20-Math.random()*cv.height*.5,w:6+Math.random()*6,h:8+Math.random()*8,vy:2+Math.random()*3,vx:-1+Math.random()*2,a:Math.random()*6,va:-.1+Math.random()*.2,col:cols[Math.floor(Math.random()*cols.length)]}));
+  let f=0;(function tick(){c.clearRect(0,0,cv.width,cv.height);ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.a+=p.va;c.save();c.translate(p.x,p.y);c.rotate(p.a);c.fillStyle=p.col;c.fillRect(-p.w/2,-p.h/2,p.w,p.h);c.restore()});if(++f<320)requestAnimationFrame(tick);else c.clearRect(0,0,cv.width,cv.height)})()}
+function showMaker(d){
+  d=d||JSON.parse(JSON.stringify(DEF));theme(d.theme);
+  const f=(id,l,v)=>`<label>${l}</label><input id="${id}" value="${esc(v)}">`;
+  const row=(q,i)=>`<div class="qq"><button class="rmv" data-r="${i}">Remove</button><label>Question ${i+1}</label><input class="qt" value="${esc(q[0])}"><label>Answers (tick the right one)</label>
+   ${[0,1,2,3].map(j=>`<div class="o"><input type="radio" name="c${i}" value="${j}" ${+q[2]===j?'checked':''}><input class="oa" value="${esc((q[1]||[])[j]||'')}" placeholder="Answer ${j+1}${j>1?' (optional)':''}"></div>`).join('')}</div>`;
+  app.innerHTML=`<div class="maker"><div class="small">Bride quiz link maker</div><h1 style="font-size:40px">Create your link</h1>
+  <p class="note">Write your questions, tick the right answers, tap Preview, then copy your link and share it with the guests.</p>
+  ${f('f_top','Small top line',d.top)}${f('f_title','Title',d.title)}${f('f_bride','Bride name',d.bride)}
+  <label>Colours</label><select id="f_theme"><option value="blush">Blush</option><option value="sage">Sage</option><option value="navy">Navy</option><option value="black">Black & gold</option></select>
+  <div id="rows">${d.qs.map(row).join('')}</div><button class="btn line" id="add">+ Add a question (up to 20)</button>
+  ${f('f_hi','Title for 80% or more',d.hi)}${f('f_mid','Title for 50% or more',d.mid)}${f('f_lo','Title for less than 50%',d.lo)}
+  <button class="btn" id="prev">Preview</button><button class="btn alt" id="make">Create my link</button>
+  <div class="out" id="out"><label>Your link</label><input id="link" readonly><button class="btn" id="copy">Copy link</button>
+  <p class="note">Share one link with all the guests, or show a QR code at the party.</p></div><div class="brand">PartyClickStudio</div></div>`;
+  const $=i=>document.getElementById(i);$('f_theme').value=d.theme;$('f_theme').onchange=()=>theme($('f_theme').value);
+  const get=()=>({top:$('f_top').value,title:$('f_title').value,bride:$('f_bride').value,theme:$('f_theme').value,hi:$('f_hi').value,mid:$('f_mid').value,lo:$('f_lo').value,
+    qs:[...app.querySelectorAll('.qq')].map(x=>{const o=[...x.querySelectorAll('.oa')].map(e=>e.value);const c=x.querySelector('input[type=radio]:checked');return[x.querySelector('.qt').value,o,c?+c.value:0]})});
+  app.querySelectorAll('.rmv').forEach(b=>b.onclick=()=>{const g=get();g.qs.splice(+b.dataset.r,1);showMaker(g)});
+  $('add').onclick=()=>{const g=get();if(g.qs.length<20)g.qs.push(['',['','','',''],0]);showMaker(g)};
+  $('prev').onclick=()=>{scrollTo(0,0);showReveal(get(),true)};
+  $('make').onclick=()=>{$('link').value=(MAKER?new URL('bridequiz.html',location.href).href:location.href.split('#')[0])+'#'+enc(get());$('out').style.display='block'};
+  $('copy').onclick=()=>{const i=$('link');i.select();try{navigator.clipboard.writeText(i.value)}catch(e){document.execCommand('copy')}$('copy').textContent='Copied!'};
+}
+function showEmpty(){app.innerHTML='<div class="small">Bride quiz</div><h1>Nothing here yet</h1><p class="note">This link is empty. Please ask the sender for the full link.</p><div class="brand">PartyClickStudio</div>'}
+const data=readData();if(data)showReveal(data,false);else if(MAKER)showMaker();else showEmpty();
+</script>
+</body>
+</html>

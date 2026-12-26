@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Escape Room Birthday</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#12372a;--ink:#fdf8ec;--accent:#f2b33d;--panel:#1d4a39;--soft:#2b5e4a}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%;background:var(--bg);color:var(--ink);font-family:Poppins,system-ui,sans-serif}
+body{display:flex;justify-content:center;padding:18px 12px 40px;overflow-x:hidden}
+.card{width:100%;max-width:420px;min-height:600px;background:var(--panel);border-radius:28px;box-shadow:0 18px 50px rgba(0,0,0,.35);padding:28px 20px 24px;text-align:center;position:relative;overflow:hidden;border:2px solid var(--soft)}
+.small{font-size:12px;letter-spacing:4px;text-transform:uppercase;color:var(--accent)}
+h1{font-weight:800;font-size:34px;line-height:1.1;margin:8px 0 6px;letter-spacing:1px}
+.to{font-size:15px;opacity:.85;margin-bottom:12px}
+.lock{font-size:74px;line-height:1;margin:16px 0 8px}
+.story{font-size:15px;line-height:1.6;opacity:.92;white-space:pre-wrap;margin:6px 0 10px}
+.go{display:inline-block;margin-top:14px;background:var(--accent);color:#1a1a1a;border:0;border-radius:30px;padding:14px 40px;font:inherit;font-weight:800;font-size:17px;letter-spacing:1px;cursor:pointer}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:13px;opacity:.9;margin-bottom:12px}
+.dots{display:flex;gap:6px;justify-content:center;margin:6px 0 14px}
+.dots i{width:28px;height:8px;border-radius:4px;background:var(--soft)}
+.dots i.ok{background:var(--accent)}
+.door{background:var(--soft);border-radius:20px;padding:22px 18px;margin-bottom:14px;position:relative}
+.door h2{font-size:22px;font-weight:800;margin-bottom:8px}
+.door .clue{font-size:17px;line-height:1.55;white-space:pre-wrap}
+.code{width:100%;margin-top:16px;border:2px solid var(--accent);background:rgba(0,0,0,.2);color:var(--ink);border-radius:14px;padding:14px;font:inherit;font-size:22px;font-weight:600;text-align:center;letter-spacing:4px}
+.row{display:flex;gap:10px;margin-top:12px}
+.row button{flex:1;border:0;border-radius:30px;padding:13px;font:inherit;font-weight:600;font-size:15px;cursor:pointer}
+.un{background:var(--accent);color:#1a1a1a}.hn{background:transparent;color:var(--ink);border:1px solid var(--accent)!important}
+.hint{font-size:14px;margin-top:12px;color:var(--accent);min-height:20px}
+.shake{animation:sh .4s}@keyframes sh{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.open{animation:op .7s}@keyframes op{50%{transform:scale(1.05);box-shadow:0 0 0 6px var(--accent)}}
+.win h2{font-size:40px;font-weight:800;color:var(--accent);margin:8px 0}
+.win p{font-size:16px;line-height:1.6;white-space:pre-wrap}
+.time{display:inline-block;margin-top:14px;border:1px solid var(--accent);border-radius:30px;padding:8px 18px;font-size:14px}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:9}
+.maker{text-align:left}.maker .small,.maker h1,.maker>.note{text-align:center}
+.maker label{display:block;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--accent);margin:12px 0 5px}
+.maker input,.maker select,.maker textarea{width:100%;border:1px solid var(--soft);border-radius:12px;padding:11px 12px;font:inherit;font-size:16px;background:rgba(0,0,0,.18);color:var(--ink)}
+.rm{border:1px dashed var(--soft);border-radius:16px;padding:4px 12px 12px;margin-top:12px;position:relative}
+.rmv{position:absolute;right:10px;top:10px;background:none;border:0;color:var(--accent);font:inherit;font-size:12px;text-decoration:underline}
+.btn{display:block;width:100%;margin-top:18px;background:var(--ink);color:#1a1a1a;border:0;border-radius:30px;padding:14px;font:inherit;font-weight:600;font-size:15px}
+.btn.alt{background:var(--accent)}.btn.line{background:none;color:var(--ink);border:1px solid var(--accent)}
+.out{margin-top:16px;display:none}
+.note{font-size:12px;opacity:.75;margin-top:10px;line-height:1.5}
+.brand{margin-top:20px;font-size:10px;letter-spacing:3px;opacity:.5;text-transform:uppercase;text-align:center}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+<div class="card" id="app"></div>
+<script>
+const MAKER=false;
+const DEF={top:"Top secret mission",title:"Escape Room Birthday",to:"For Leo's 8th birthday",story:"The birthday treasure is locked behind 4 secret doors. Solve each clue to find the code. Work as a team and be quick!",theme:"jungle",
+rooms:[["The Jungle Gate","I have keys but no locks. I have space but no room. What am I?","You type on me.","keyboard"],["The River Code","Count the candles on an 8th birthday cake, then add 2. What number do you get?","8 + 2","10"],["The Monkey Riddle","What has to be broken before you can use it?","You find it in a nest.","egg"],["The Treasure Door","Unscramble the letters: K A C E","It is sweet and has candles!","cake"]],
+end:"The treasure is hidden under the kitchen table. Happy birthday, Leo!"};
+const TH={jungle:['#12372a','#fdf8ec','#f2b33d','#1d4a39','#2b5e4a'],space:['#0f1633','#eef2ff','#7ad3ff','#1a2350','#2a3570'],pirate:['#2a1d14','#fbf3e4','#e0a83e','#3a2a1d','#54402c'],magic:['#3a1f4d','#fff4fb','#ff9ccf','#4a2a63','#64407f']};
+function readData(){try{const h=location.hash.slice(1);if(!h)return null;return Object.assign({},DEF,JSON.parse(decodeURIComponent(escape(atob(h.replace(/-/g,'+').replace(/_/g,'/'))))))}catch(e){return null}}
+function enc(o){return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function esc(s){return String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function theme(t){const c=TH[t]||TH.jungle,r=document.documentElement.style;['--bg','--ink','--accent','--panel','--soft'].forEach((k,i)=>r.setProperty(k,c[i]))}
+const norm=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+function showReveal(d,preview){
+  theme(d.theme);const R=(d.rooms||[]).filter(r=>r[1]||r[3]).slice(0,8);let i=0,t0=0;
+  app.innerHTML=`<div class="small">${esc(d.top)}</div><h1>${esc(d.title)}</h1><div class="to">${esc(d.to)}</div><div class="lock">🔒</div>
+  <p class="story">${esc(d.story)}</p><button class="go" id="go">START</button>${preview?'<button class="btn alt" id="back">Back to editor</button>':''}<div class="brand">PartyClickStudio</div>`;
+  if(preview)document.getElementById('back').onclick=()=>showMaker(d);
+  document.getElementById('go').onclick=()=>{t0=Date.now();room()};
+  function room(){
+    if(i>=R.length)return win();const r=R[i];
+    app.innerHTML=`<div class="top"><span>Door ${i+1} of ${R.length}</span><span id="tm">0:00</span></div><div class="dots">${R.map((_,j)=>`<i class="${j<i?'ok':''}"></i>`).join('')}</div>
+    <div class="door" id="door"><div class="lock" style="font-size:44px;margin:0 0 6px">🔒</div><h2>${esc(r[0])}</h2><div class="clue">${esc(r[1])}</div>
+    <input class="code" id="code" placeholder="Type the code" autocomplete="off" autocapitalize="off"><div class="row"><button class="un" id="un">Unlock</button>${r[2]?'<button class="hn" id="hn">Hint</button>':''}</div><div class="hint" id="hi"></div></div>
+    <div class="brand">PartyClickStudio</div>`;
+    const tick=setInterval(()=>{const e=document.getElementById('tm');if(!e)return clearInterval(tick);const s=Math.floor((Date.now()-t0)/1000);e.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')},500);
+    const code=document.getElementById('code'),door=document.getElementById('door');
+    const tryit=()=>{if(norm(code.value)===norm(r[3])){clearInterval(tick);door.classList.add('open');door.querySelector('.lock').textContent='🔓';document.getElementById('hi').textContent='Door unlocked!';setTimeout(()=>{i++;room()},900)}
+      else{door.classList.remove('shake');void door.offsetWidth;door.classList.add('shake');document.getElementById('hi').textContent='Not quite. Try again!'}};
+    document.getElementById('un').onclick=tryit;code.addEventListener('keydown',e=>{if(e.key==='Enter')tryit()});
+    const hn=document.getElementById('hn');if(hn)hn.onclick=()=>{document.getElementById('hi').textContent='Hint: '+r[2]};
+  }
+  function win(){const s=Math.floor((Date.now()-t0)/1000);
+    app.innerHTML=`<div class="small">${esc(d.top)}</div><div class="lock">🏆</div><div class="win"><h2>You escaped!</h2><p>${esc(d.end)}</p><div class="time">Your time: ${Math.floor(s/60)} min ${s%60} sec</div></div>
+    <button class="go" id="again" style="margin-top:20px">Play again</button>${preview?'<button class="btn alt" id="back">Back to editor</button>':''}<div class="brand">PartyClickStudio</div>`;
+    confetti();document.getElementById('again').onclick=()=>showReveal(d,preview);if(preview)document.getElementById('back').onclick=()=>showMaker(d)}
+}
+function confetti(){const cv=document.getElementById('confetti'),c=cv.getContext('2d');cv.width=innerWidth;cv.height=innerHeight;const st=getComputedStyle(document.documentElement);const cols=[st.getPropertyValue('--accent'),'#ffffff','#ff7a7a','#7ad3ff','#9be27a'];
+  const ps=Array.from({length:170},()=>({x:Math.random()*cv.width,y:-20-Math.random()*cv.height*.5,w:6+Math.random()*6,h:8+Math.random()*8,vy:2+Math.random()*3,vx:-1+Math.random()*2,a:Math.random()*6,va:-.1+Math.random()*.2,col:cols[Math.floor(Math.random()*cols.length)]}));
+  let f=0;(function tick(){c.clearRect(0,0,cv.width,cv.height);ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.a+=p.va;c.save();c.translate(p.x,p.y);c.rotate(p.a);c.fillStyle=p.col;c.fillRect(-p.w/2,-p.h/2,p.w,p.h);c.restore()});if(++f<340)requestAnimationFrame(tick);else c.clearRect(0,0,cv.width,cv.height)})()}
+function showMaker(d){
+  d=d||JSON.parse(JSON.stringify(DEF));theme(d.theme);
+  const f=(id,l,v,ta)=>`<label>${l}</label>`+(ta?`<textarea id="${id}" rows="3">${esc(v)}</textarea>`:`<input id="${id}" value="${esc(v)}">`);
+  const row=(r,i)=>`<div class="rm"><button class="rmv" data-r="${i}">Remove</button><label>Door ${i+1} name</label><input class="r0" value="${esc(r[0])}"><label>Clue or riddle</label><textarea class="r1" rows="2">${esc(r[1])}</textarea><label>Hint (optional)</label><input class="r2" value="${esc(r[2])}"><label>Answer / code</label><input class="r3" value="${esc(r[3])}"></div>`;
+  app.innerHTML=`<div class="maker"><div class="small">Escape room link maker</div><h1 style="font-size:30px">Create your link</h1>
+  <p class="note">Write your doors and codes, tap Preview, then copy your link and send it by text, WhatsApp or email.</p>
+  ${f('f_top','Small top line',d.top)}${f('f_title','Title',d.title)}${f('f_to','For',d.to)}${f('f_story','Mission story',d.story,1)}
+  <label>Colour style</label><select id="f_theme"><option value="jungle">Jungle green</option><option value="space">Space blue</option><option value="pirate">Pirate brown</option><option value="magic">Magic purple</option></select>
+  <div id="rows">${d.rooms.map(row).join('')}</div><button class="btn line" id="add">+ Add a door (up to 8)</button>
+  ${f('f_end','Message when they escape',d.end,1)}
+  <button class="btn" id="prev">Preview</button><button class="btn alt" id="make">Create my link</button>
+  <div class="out" id="out"><label>Your link</label><input id="link" readonly><button class="btn" id="copy">Copy link</button>
+  <p class="note">Answers are not case sensitive. Spaces and dots are ignored.</p></div><div class="brand">PartyClickStudio</div></div>`;
+  const $=i=>document.getElementById(i);$('f_theme').value=d.theme;$('f_theme').onchange=()=>theme($('f_theme').value);
+  const get=()=>({top:$('f_top').value,title:$('f_title').value,to:$('f_to').value,story:$('f_story').value,theme:$('f_theme').value,end:$('f_end').value,rooms:[...app.querySelectorAll('.rm')].map(x=>['.r0','.r1','.r2','.r3'].map(s=>x.querySelector(s).value))});
+  app.querySelectorAll('.rmv').forEach(b=>b.onclick=()=>{const g=get();g.rooms.splice(+b.dataset.r,1);showMaker(g)});
+  $('add').onclick=()=>{const g=get();if(g.rooms.length<8)g.rooms.push(['New door','','',''])
+;showMaker(g)};
+  $('prev').onclick=()=>{scrollTo(0,0);showReveal(get(),true)};
+  $('make').onclick=()=>{$('link').value=(MAKER?new URL('../',location.href).href:location.href.split('#')[0])+'#'+enc(get());$('out').style.display='block'};
+  $('copy').onclick=()=>{const i=$('link');i.select();try{navigator.clipboard.writeText(i.value)}catch(e){document.execCommand('copy')}$('copy').textContent='Copied!'};
+}
+function showEmpty(){app.innerHTML='<div class="small">Escape room</div><h1>Nothing here yet</h1><p class="note">This link is empty. Please ask the sender for the full link.</p><div class="brand">PartyClickStudio</div>'}
+const data=readData();if(data)showReveal(data,false);else if(MAKER)showMaker();else showEmpty();
+</script>
+</body>
+</html>
