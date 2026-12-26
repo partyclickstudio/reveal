@@ -51,7 +51,7 @@ const list=d=>String(d.slices||'').split(',').map(s=>s.trim()).filter(Boolean).s
 function drawWheel(cv,items,cols){
   const r=window.devicePixelRatio||1,S=300;cv.width=S*r;cv.height=S*r;const c=cv.getContext('2d');c.scale(r,r);
   const n=items.length,a=2*Math.PI/n;
-  for(let i=0;i<n;i++){c.beginPath();c.moveTo(150,150);c.arc(150,150,150,-Math.PI/2+i*a,-Math.PI/2+(i+1)*a);c.closePath();c.fillStyle=cols[i%cols.length];c.fill();c.strokeStyle='#fff';c.lineWidth=2;c.stroke();
+  for(let i=0;i<n;i++){c.beginPath();c.moveTo(150,150);c.arc(150,150,150,-Math.PI/2+i*a,-Math.PI/2+(i+1)*a);c.closePath();let fc=cols[i%cols.length];if(cols===PAL.pinkblue){const L=items[i].toLowerCase();if(/\bboy\b|he\b|blue/.test(L))fc=(i%4<2)?'#7fa7c9':'#9dbbd6';else if(/girl|she\b|pink/.test(L))fc=(i%4<2)?'#e3a1b4':'#ebb8c6'}c.fillStyle=fc;c.fill();c.strokeStyle='#fff';c.lineWidth=2;c.stroke();
     c.save();c.translate(150,150);c.rotate(-Math.PI/2+(i+.5)*a);c.textAlign='right';c.fillStyle='#fff';c.font=`600 ${n>10?12:15}px Poppins, sans-serif`;c.shadowColor='rgba(0,0,0,.25)';c.shadowBlur=3;
     let t=items[i];if(t.length>14)t=t.slice(0,13)+'…';c.fillText(t,138,5);c.restore()}
 }
