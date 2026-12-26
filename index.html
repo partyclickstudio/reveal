@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Scratch to Reveal</title>
+<meta name="claude:search" content="A phone-friendly scratch-off reveal card. A maker form lets you type names, a hidden answer such as It's a Boy or It's a Girl, and a message, then preview the reveal and create a shareable link. The reveal shows a gold scratch circle with confetti when uncovered.">
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f1ea;--ink:#4a3f38;--accent:#c9a26b;--boy:#7fa7c9;--girl:#e3a1b4}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%;background:var(--bg);color:var(--ink);font-family:Poppins,system-ui,sans-serif}
+body{display:flex;justify-content:center;padding:18px 12px 40px;overflow-x:hidden}
+.card{width:100%;max-width:420px;background:#fffdf9;border-radius:28px;box-shadow:0 18px 50px rgba(74,63,56,.15);padding:34px 24px 30px;text-align:center;position:relative;overflow:hidden}
+.balloons{position:absolute;inset:0;pointer-events:none}
+.balloons span{position:absolute;width:54px;height:66px;border-radius:50% 50% 48% 48%;opacity:.85;animation:float 6s ease-in-out infinite}
+.balloons span:after{content:"";position:absolute;left:50%;top:100%;width:1px;height:60px;background:rgba(74,63,56,.25)}
+@keyframes float{50%{transform:translateY(-10px)}}
+.small{font-size:12px;letter-spacing:4px;text-transform:uppercase;color:#9b8b7e}
+h1{font-family:"Great Vibes",cursive;font-weight:400;font-size:54px;line-height:1.05;margin:8px 0 4px}
+.names{font-size:15px;margin-bottom:22px}
+.scratch-wrap{position:relative;width:260px;height:260px;margin:0 auto 18px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 6px #fff,0 0 0 8px var(--accent)}
+.reveal{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff}
+.reveal b{font-family:"Great Vibes",cursive;font-weight:400;font-size:56px;line-height:1}
+.reveal small{font-size:13px;letter-spacing:3px;text-transform:uppercase;margin-top:6px}
+canvas#sc{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+.hint{font-size:13px;color:#9b8b7e;min-height:20px}
+.msg{margin-top:14px;font-size:15px;opacity:0;transition:opacity 1s}
+.msg.show{opacity:1}
+.date{margin-top:8px;font-size:12px;letter-spacing:3px;color:#9b8b7e;text-transform:uppercase}
+.again{margin-top:18px;background:none;border:1px solid var(--accent);color:var(--ink);border-radius:30px;padding:9px 20px;font:inherit;font-size:13px;display:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:9}
+/* maker */
+.maker label{display:block;text-align:left;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#9b8b7e;margin:14px 0 5px}
+.maker input,.maker select,.maker textarea{width:100%;border:1px solid #e3d8cb;border-radius:12px;padding:11px 12px;font:inherit;font-size:15px;background:#fff;color:var(--ink)}
+.maker .row{display:flex;gap:10px}.maker .row>div{flex:1}
+.btn{display:block;width:100%;margin-top:20px;background:var(--ink);color:#fff;border:0;border-radius:30px;padding:14px;font:inherit;font-weight:600;font-size:15px}
+.btn.alt{background:var(--accent)}
+.out{margin-top:16px;display:none}
+.out input{font-size:12px}
+.note{font-size:12px;color:#9b8b7e;margin-top:10px;line-height:1.5}
+.brand{margin-top:22px;font-size:10px;letter-spacing:3px;color:#c4b6a8;text-transform:uppercase}
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+<div class="card" id="app"></div>
+<script>
+const DEF={k:"gender",top:"Boy or Girl?",title:"He or She",names:"Baby Carter",reveal:"boy",custom:"",msg:"Our little one arrives this spring. We love you!",date:"Due April 2027",theme:"neutral"};
+const COLORS={boy:"#7fa7c9",girl:"#e3a1b4",neutral:"#b9a58b"};
+const TEXT={boy:["It's a","Boy!"],girl:["It's a","Girl!"]};
+function readData(){try{const h=location.hash.slice(1);if(!h)return null;return Object.assign({},DEF,JSON.parse(decodeURIComponent(escape(atob(h.replace(/-/g,'+').replace(/_/g,'/'))))));}catch(e){return null}}
+function enc(o){return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function esc(s){return String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function balloons(){const c=["#e3a1b4","#7fa7c9","#e9d6b8","#c9a26b"];const p=[[6,8],[78,4],[85,48],[2,62]];return '<div class="balloons">'+p.map((q,i)=>`<span style="left:${q[0]}%;top:${q[1]}%;background:${c[i]};animation-delay:${i*1.3}s;transform:scale(${.6+i%2*.25})"></span>`).join('')+'</div>'}
+
+function showReveal(d,preview){
+  const col=d.reveal==="custom"?COLORS[d.theme]||COLORS.neutral:COLORS[d.reveal];
+  const t=d.reveal==="custom"?["",d.custom||"Surprise!"]:TEXT[d.reveal];
+  app.innerHTML=balloons()+`
+   <div class="small">${esc(d.top)}</div>
+   <h1>${esc(d.title)}</h1>
+   <div class="names">${esc(d.names)}</div>
+   <div class="scratch-wrap"><div class="reveal" style="background:${col}"><small>${esc(t[0])}</small><b>${esc(t[1])}</b></div><canvas id="sc"></canvas></div>
+   <div class="hint" id="hint">Scratch the circle with your finger</div>
+   <div class="msg" id="msg">${esc(d.msg)}<div class="date">${esc(d.date)}</div></div>
+   <button class="again" id="again">Scratch again</button>
+   ${preview?'<button class="btn alt" id="back">Back to editor</button>':''}
+   <div class="brand">PartyClickStudio</div>`;
+  setupScratch(col);
+  if(preview)document.getElementById('back').onclick=()=>showMaker(d);
+  document.getElementById('again').onclick=()=>showReveal(d,preview);
+}
+
+function setupScratch(col){
+  const cv=document.getElementById('sc'),ctx=cv.getContext('2d'),r=window.devicePixelRatio||1;
+  const W=cv.clientWidth,H=cv.clientHeight;cv.width=W*r;cv.height=H*r;ctx.scale(r,r);
+  const g=ctx.createLinearGradient(0,0,W,H);g.addColorStop(0,'#d9c29a');g.addColorStop(.5,'#f4e7cc');g.addColorStop(1,'#c9a26b');
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  for(let i=0;i<500;i++){ctx.fillStyle=`rgba(255,255,255,${Math.random()*.35})`;ctx.fillRect(Math.random()*W,Math.random()*H,1.5,1.5)}
+  ctx.fillStyle='rgba(74,63,56,.75)';ctx.font='600 15px Poppins, sans-serif';ctx.textAlign='center';
+  ctx.fillText('SCRATCH',W/2,H/2-4);ctx.font='300 12px Poppins, sans-serif';ctx.fillText('to reveal',W/2,H/2+16);
+  ctx.globalCompositeOperation='destination-out';
+  let down=false,last=null,done=false,n=0;
+  const pos=e=>{const b=cv.getBoundingClientRect();const p=e.touches?e.touches[0]:e;return[p.clientX-b.left,p.clientY-b.top]};
+  const line=(a,b)=>{ctx.lineWidth=38;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke()};
+  const start=e=>{e.preventDefault();down=true;last=pos(e);line(last,last)};
+  const move=e=>{if(!down)return;e.preventDefault();const p=pos(e);line(last,p);last=p;if(++n%8===0)check()};
+  const end=()=>{down=false;check()};
+  function check(){if(done)return;const d=ctx.getImageData(0,0,cv.width,cv.height).data;let c=0,t=0;for(let i=3;i<d.length;i+=64){t++;if(d[i]===0)c++}
+    if(c/t>.5){done=true;cv.style.transition='opacity .8s';cv.style.opacity=0;document.getElementById('msg').classList.add('show');document.getElementById('hint').textContent='';document.getElementById('again').style.display='inline-block';confetti(col)}}
+  cv.addEventListener('mousedown',start);cv.addEventListener('mousemove',move);window.addEventListener('mouseup',end);
+  cv.addEventListener('touchstart',start,{passive:false});cv.addEventListener('touchmove',move,{passive:false});cv.addEventListener('touchend',end);
+}
+
+function confetti(main){
+  const cv=document.getElementById('confetti'),c=cv.getContext('2d');cv.width=innerWidth;cv.height=innerHeight;
+  const cols=[main,'#c9a26b','#ffffff','#f4e7cc',main];
+  const ps=Array.from({length:160},()=>({x:Math.random()*cv.width,y:-20-Math.random()*cv.height*.5,w:6+Math.random()*6,h:8+Math.random()*8,vy:2+Math.random()*3,vx:-1+Math.random()*2,a:Math.random()*6,va:-.1+Math.random()*.2,col:cols[Math.floor(Math.random()*cols.length)]}));
+  let f=0;(function tick(){c.clearRect(0,0,cv.width,cv.height);ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.a+=p.va;c.save();c.translate(p.x,p.y);c.rotate(p.a);c.fillStyle=p.col;c.fillRect(-p.w/2,-p.h/2,p.w,p.h);c.restore()});if(++f<320)requestAnimationFrame(tick);else c.clearRect(0,0,cv.width,cv.height)})();
+}
+
+function showMaker(d){
+  d=d||Object.assign({},DEF);
+  app.innerHTML=`<div class="maker">
+   <div class="small">Scratch-off reveal maker</div>
+   <h1 style="font-size:44px">Create your link</h1>
+   <p class="note">Type your details, tap Preview, then copy your link and send it by text, WhatsApp or email.</p>
+   <label>Small top line</label><input id="f_top" value="${esc(d.top)}">
+   <label>Main title</label><input id="f_title" value="${esc(d.title)}">
+   <label>Names</label><input id="f_names" value="${esc(d.names)}">
+   <label>Hidden answer</label>
+   <select id="f_reveal"><option value="boy">It's a Boy!</option><option value="girl">It's a Girl!</option><option value="custom">My own text</option></select>
+   <div id="cwrap" style="display:none"><label>Your hidden text</label><input id="f_custom" value="${esc(d.custom)}" placeholder="We're Pregnant!"></div>
+   <label>Message after reveal</label><textarea id="f_msg" rows="2">${esc(d.msg)}</textarea>
+   <div class="row"><div><label>Date line</label><input id="f_date" value="${esc(d.date)}"></div>
+   <div><label>Colour (own text)</label><select id="f_theme"><option value="neutral">Gold</option><option value="girl">Pink</option><option value="boy">Blue</option></select></div></div>
+   <button class="btn" id="prev">Preview</button>
+   <button class="btn alt" id="make">Create my link</button>
+   <div class="out" id="out"><label>Your link</label><input id="link" readonly><button class="btn" id="copy">Copy link</button>
+   <p class="note">Tip: keep the link secret until the big moment. Anyone with the link can see the answer.</p></div>
+   <div class="brand">PartyClickStudio</div></div>`;
+  const $=id=>document.getElementById(id);
+  $('f_reveal').value=d.reveal;$('f_theme').value=d.theme;
+  const sync=()=>$('cwrap').style.display=$('f_reveal').value==='custom'?'block':'none';sync();$('f_reveal').onchange=sync;
+  const get=()=>({k:"gender",top:$('f_top').value,title:$('f_title').value,names:$('f_names').value,reveal:$('f_reveal').value,custom:$('f_custom').value,msg:$('f_msg').value,date:$('f_date').value,theme:$('f_theme').value});
+  $('prev').onclick=()=>{scrollTo(0,0);showReveal(get(),true)};
+  $('make').onclick=()=>{const u=location.href.split('#')[0]+'#'+enc(get());$('link').value=u;$('out').style.display='block'};
+  $('copy').onclick=()=>{const i=$('link');i.select();try{navigator.clipboard.writeText(i.value)}catch(e){document.execCommand('copy')}$('copy').textContent='Copied!'};
+}
+const data=readData();
+if(data)showReveal(data,false);else showMaker();
+</script>
+</body>
+</html>
