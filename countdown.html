@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Countdown Calendar</title>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4efe7;--ink:#3b3a36;--accent:#c9a26b;--door:#9c2f35;--door2:#2f5a45}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%;background:var(--bg);color:var(--ink);font-family:Poppins,system-ui,sans-serif}
+body{display:flex;justify-content:center;padding:18px 12px 40px;overflow-x:hidden}
+.card{width:100%;max-width:440px;background:#fffdf9;border-radius:28px;box-shadow:0 18px 50px rgba(0,0,0,.12);padding:30px 18px 26px;text-align:center;position:relative}
+.small{font-size:12px;letter-spacing:4px;text-transform:uppercase;color:#9b8b7e}
+h1{font-family:"Great Vibes",cursive;font-weight:400;font-size:52px;line-height:1.15;margin:6px 0 2px;white-space:nowrap}
+.names{font-size:15px;margin-bottom:6px}
+.left{font-size:13px;color:#9b8b7e;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.door{position:relative;aspect-ratio:1;border-radius:14px;border:0;font:inherit;color:#fff;cursor:pointer;perspective:400px;background:#f3ece0}
+.door{overflow:hidden}.door .f{position:absolute;inset:0;border-radius:14px;display:flex;align-items:center;justify-content:center;font-family:"Great Vibes",cursive;font-size:34px;transform-origin:left;transition:transform .7s,opacity .7s;box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}
+.door:nth-child(odd) .f{background:var(--door)}.door:nth-child(even) .f{background:var(--door2)}
+.door .in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--accent);font-size:20px;line-height:1.1}.door .in small{font-size:12px;color:#9b8b7e}
+.door.open .f{transform:rotateY(-90deg);opacity:0}
+.door.lock .f:after{content:"";position:absolute;right:7px;bottom:7px;width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.55)}
+.modal{position:fixed;inset:0;background:rgba(30,28,25,.55);display:none;align-items:center;justify-content:center;padding:20px;z-index:5}
+.modal.show{display:flex}
+.box{background:#fffdf9;border-radius:24px;max-width:360px;width:100%;padding:28px 22px;text-align:center;animation:pop .4s}
+@keyframes pop{from{transform:scale(.8);opacity:0}}
+.box b{font-family:"Great Vibes",cursive;font-weight:400;font-size:48px;color:var(--door)}
+.box p{font-size:16px;line-height:1.6;margin:10px 0 18px;white-space:pre-wrap}
+.close{background:var(--ink);color:#fff;border:0;border-radius:30px;padding:11px 26px;font:inherit}
+.toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:30px;padding:10px 18px;font-size:13px;opacity:0;transition:opacity .4s;z-index:6}
+.toast.show{opacity:1}
+.maker label{display:block;text-align:left;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#9b8b7e;margin:14px 0 5px}
+.maker input,.maker select,.maker textarea{width:100%;border:1px solid #e3d8cb;border-radius:12px;padding:11px 12px;font:inherit;font-size:16px;background:#fff;color:var(--ink)}
+.two{display:flex;gap:10px}.two>div{flex:1}
+.chk{display:flex;gap:8px;align-items:center;text-align:left;font-size:14px;margin-top:12px}.chk input{width:auto}
+.btn{display:block;width:100%;margin-top:20px;background:var(--ink);color:#fff;border:0;border-radius:30px;padding:14px;font:inherit;font-weight:600;font-size:15px}
+.btn.alt{background:var(--accent)}
+.out{margin-top:16px;display:none}
+.note{font-size:12px;color:#9b8b7e;margin-top:10px;line-height:1.5}
+.brand{margin-top:22px;font-size:10px;letter-spacing:3px;color:#c4b6a8;text-transform:uppercase}
+@media (prefers-reduced-motion:reduce){.door .f{transition:none}.box{animation:none}}
+</style>
+</head>
+<body>
+<div class="card" id="app"></div>
+<div class="modal" id="modal"><div class="box"><b id="mt"></b><p id="mp"></p><button class="close" id="mc">Close</button></div></div>
+<div class="toast" id="toast"></div>
+<script>
+const MAKER=false;
+const MSGS=["Let the countdown begin!","Hot cocoa and a movie tonight.","You make every day brighter.","Time to write your wish list.","Go look under your pillow.","Cookie baking day!","Let's build a blanket fort.","Pick tonight's dinner.","One hug, any time you want.","Dance party in the kitchen!","Make a snowflake together.","You are so loved.","Watch the lights tonight.","Read a story by the tree.","Pajama day!","Call someone you love.","Choose a board game.","Make a card for a friend.","Sing your favorite song.","Count the stars tonight.","Hide and seek challenge!","Open your eyes, it's almost here!","Two more sleeps!","It's tomorrow!","Today is the day!"];
+const DEF={top:"Counting down to",title:"Christmas",names:"For Lily & Max",start:"2027-12-01",days:24,msgs:MSGS.slice(0,24).join("\n"),theme:"christmas",open:false};
+const TH={christmas:['#9c2f35','#2f5a45','#f4efe7'],blush:['#d98fa3','#b9a3c9','#f7eef0'],baby:['#7fa7c9','#a9c7a0','#eef3f6'],gold:['#3b3a36','#c9a26b','#f2ede4']};
+function readData(){try{const h=location.hash.slice(1);if(!h)return null;return Object.assign({},DEF,JSON.parse(decodeURIComponent(escape(atob(h.replace(/-/g,'+').replace(/_/g,'/'))))))}catch(e){return null}}
+function enc(o){return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function esc(s){return String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function theme(t){const c=TH[t]||TH.christmas,r=document.documentElement.style;r.setProperty('--door',c[0]);r.setProperty('--door2',c[1]);r.setProperty('--bg',c[2])}
+function dayDate(d,i){const p=(d.start||'').split('-');return new Date(+p[0],+p[1]-1,+p[2]+i)}
+function today(){const n=new Date();n.setHours(0,0,0,0);return n}
+function key(){return 'cd_'+location.hash.slice(1,40)}
+function loadOpened(){try{return JSON.parse(localStorage.getItem(key())||'[]')}catch(e){return[]}}
+function saveOpened(a){try{localStorage.setItem(key(),JSON.stringify(a))}catch(e){}}
+function toast(t){const e=document.getElementById('toast');e.textContent=t;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),2200)}
+function showReveal(d,preview){
+  theme(d.theme);const n=Math.max(1,Math.min(31,+d.days||24));const ms=String(d.msgs||'').split('\n');const opened=preview?[]:loadOpened();
+  const lastDay=dayDate(d,n-1);const left=Math.round((lastDay-today())/864e5);
+  app.innerHTML=`<div class="small">${esc(d.top)}</div><h1>${esc(d.title)}</h1><div class="names">${esc(d.names)}</div>
+  <div class="left">${isNaN(left)?'':left>0?left+' days to go':left===0?'Today is the day!':'Hope it was wonderful!'}</div>
+  <div class="grid">${Array.from({length:n},(_,i)=>`<button class="door" data-i="${i}"><span class="in">★<small>${i+1}</small></span><span class="f">${i+1}</span></button>`).join('')}</div>
+  <p class="note">Tap today's door. New doors unlock each day.</p>
+  ${preview?'<button class="btn alt" id="back">Back to editor</button>':''}<div class="brand">PartyClickStudio</div>`;
+  const h=app.querySelector('h1');let f=52;while(h.scrollWidth>h.clientWidth&&f>26){f-=2;h.style.fontSize=f+'px'}
+  app.querySelectorAll('.door').forEach(b=>{const i=+b.dataset.i;const ok=d.open||preview||dayDate(d,i)<=today();
+    if(!ok)b.classList.add('lock');if(opened.includes(i))b.classList.add('open');
+    b.onclick=()=>{if(!ok){const dd=dayDate(d,i);toast('Opens on '+dd.toLocaleDateString(undefined,{month:'short',day:'numeric'}));return}
+      b.classList.add('open');if(!opened.includes(i)){opened.push(i);if(!preview)saveOpened(opened)}
+      setTimeout(()=>{document.getElementById('mt').textContent='Day '+(i+1);document.getElementById('mp').textContent=ms[i]||'';document.getElementById('modal').classList.add('show')},500)}});
+  if(preview)document.getElementById('back').onclick=()=>showMaker(d);
+}
+document.getElementById('mc').onclick=()=>document.getElementById('modal').classList.remove('show');
+function showMaker(d){
+  d=d||Object.assign({},DEF);theme(d.theme);
+  app.innerHTML=`<div class="maker"><div class="small">Countdown calendar link maker</div><h1 style="font-size:44px">Create your link</h1>
+  <p class="note">Type your details, tap Preview, then copy your link and send it by text, WhatsApp or email.</p>
+  <label>Small top line</label><input id="f_top" value="${esc(d.top)}">
+  <label>Main title</label><input id="f_title" value="${esc(d.title)}">
+  <label>Names</label><input id="f_names" value="${esc(d.names)}">
+  <div class="two"><div><label>First door date</label><input id="f_start" type="date" value="${esc(d.start)}"></div>
+  <div><label>Number of doors</label><input id="f_days" type="number" min="1" max="31" value="${esc(d.days)}"></div></div>
+  <label>Colours</label><select id="f_theme"><option value="christmas">Red & green</option><option value="blush">Pink & lilac</option><option value="baby">Blue & green</option><option value="gold">Black & gold</option></select>
+  <label>Messages (one line for each door)</label><textarea id="f_msgs" rows="8">${esc(d.msgs)}</textarea>
+  <label class="chk"><input type="checkbox" id="f_open"> Open all doors now (no daily lock)</label>
+  <button class="btn" id="prev">Preview</button><button class="btn alt" id="make">Create my link</button>
+  <div class="out" id="out"><label>Your link</label><input id="link" readonly><button class="btn" id="copy">Copy link</button>
+  <p class="note">Door 1 opens on the first date, door 2 the next day, and so on.</p></div><div class="brand">PartyClickStudio</div></div>`;
+  const $=i=>document.getElementById(i);$('f_theme').value=d.theme;$('f_open').checked=!!d.open;$('f_theme').onchange=()=>theme($('f_theme').value);
+  const get=()=>({top:$('f_top').value,title:$('f_title').value,names:$('f_names').value,start:$('f_start').value,days:+$('f_days').value,theme:$('f_theme').value,msgs:$('f_msgs').value,open:$('f_open').checked});
+  $('prev').onclick=()=>{scrollTo(0,0);showReveal(get(),true)};
+  $('make').onclick=()=>{$('link').value=(MAKER?new URL('../',location.href).href:location.href.split('#')[0])+'#'+enc(get());$('out').style.display='block'};
+  $('copy').onclick=()=>{const i=$('link');i.select();try{navigator.clipboard.writeText(i.value)}catch(e){document.execCommand('copy')}$('copy').textContent='Copied!'};
+}
+function showEmpty(){app.innerHTML='<div class="small">Countdown calendar</div><h1>Nothing here yet</h1><p class="note">This link is empty. Please ask the sender for the full link.</p><div class="brand">PartyClickStudio</div>'}
+const data=readData();if(data)showReveal(data,false);else if(MAKER)showMaker();else showEmpty();
+</script>
+</body>
+</html>

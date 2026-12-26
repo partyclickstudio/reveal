@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Save the Date</title>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:wght@400;600&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef0e8;--ink:#3f4a3c;--accent:#b8975a;--card:#fffdf8}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%;background:var(--bg);color:var(--ink);font-family:Poppins,system-ui,sans-serif}
+body{display:flex;justify-content:center;padding:18px 12px 40px;overflow-x:hidden}
+.card{width:100%;max-width:420px;background:var(--card);border-radius:28px;box-shadow:0 18px 50px rgba(63,74,60,.15);padding:34px 22px 30px;text-align:center;position:relative;overflow:hidden}
+.card:before,.card:after{content:"";position:absolute;width:190px;height:190px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#dfe6d6,#c7d3bd);opacity:.55;z-index:0}
+.card:before{top:-90px;left:-80px}.card:after{bottom:-100px;right:-90px}
+.card>*{position:relative;z-index:1}
+.leaf{display:block;margin:0 auto 6px;width:120px;height:26px}
+.small{font-size:12px;letter-spacing:4px;text-transform:uppercase;color:#8b927f}
+h1{font-family:"Great Vibes",cursive;font-weight:400;font-size:58px;line-height:1.1;margin:6px 0 2px;white-space:nowrap}
+.names{font-family:"Cormorant Garamond",serif;font-size:26px;font-weight:600;letter-spacing:2px;text-transform:uppercase;margin-bottom:20px}
+.row{display:flex;justify-content:center;gap:12px;margin:0 auto 10px}
+.cell{display:flex;flex-direction:column;align-items:center;gap:6px}
+.cell span{font-size:10px;letter-spacing:3px;color:#8b927f;text-transform:uppercase}
+.sc{position:relative;width:100px;height:100px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 4px #fff,0 0 0 5px var(--accent);user-select:none;-webkit-user-select:none}
+.sc .val{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:var(--ink);color:#fff;font-family:"Cormorant Garamond",serif;font-size:34px;font-weight:600}
+.sc canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.hint{font-size:13px;color:#8b927f;margin:8px 0 4px;min-height:20px}
+.after{opacity:0;transition:opacity 1s;margin-top:10px}
+.after.show{opacity:1}
+.place{font-family:"Cormorant Garamond",serif;font-size:21px;font-weight:600}
+.msg{font-size:14px;margin-top:8px;line-height:1.5}
+.days{margin:16px auto 0;display:inline-block;border:1px solid var(--accent);border-radius:30px;padding:8px 18px;font-size:13px;letter-spacing:1px}
+.cal{display:block;margin:14px auto 0;max-width:260px;background:var(--ink);color:#fff;border-radius:30px;padding:12px;font-size:14px;text-decoration:none}
+.again{margin-top:12px;background:none;border:0;color:#8b927f;font:inherit;font-size:12px;text-decoration:underline;display:none}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:9}
+.maker label{display:block;text-align:left;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#8b927f;margin:14px 0 5px}
+.maker input,.maker select,.maker textarea{width:100%;border:1px solid #dcd8cb;border-radius:12px;padding:11px 12px;font:inherit;font-size:16px;background:#fff;color:var(--ink)}
+.two{display:flex;gap:10px}.two>div{flex:1}
+.btn{display:block;width:100%;margin-top:20px;background:var(--ink);color:#fff;border:0;border-radius:30px;padding:14px;font:inherit;font-weight:600;font-size:15px}
+.btn.alt{background:var(--accent)}
+.out{margin-top:16px;display:none}
+.note{font-size:12px;color:#8b927f;margin-top:10px;line-height:1.5}
+.brand{margin-top:22px;font-size:10px;letter-spacing:3px;color:#b9b6a8;text-transform:uppercase}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+<div class="card" id="app"></div>
+<script>
+const MAKER=false;
+const DEF={top:"Please save the date",title:"Save the Date",names:"Emma & James",date:"2027-06-12",place:"Napa Valley, California",msg:"Formal invitation to follow",theme:"sage"};
+const THEMES={sage:["#eef0e8","#3f4a3c","#b8975a"],blush:["#f6ece9","#5b3b3f","#c79a8a"],navy:["#e9edf2","#22324a","#b8975a"],black:["#efede9","#1f1f1f","#b8975a"]};
+const MON=["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
+function readData(){try{const h=location.hash.slice(1);if(!h)return null;return Object.assign({},DEF,JSON.parse(decodeURIComponent(escape(atob(h.replace(/-/g,'+').replace(/_/g,'/'))))))}catch(e){return null}}
+function enc(o){return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function esc(s){return String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function theme(t){const c=THEMES[t]||THEMES.sage;const r=document.documentElement.style;r.setProperty('--bg',c[0]);r.setProperty('--ink',c[1]);r.setProperty('--accent',c[2])}
+const LEAF='<svg class="leaf" viewBox="0 0 120 26"><path d="M4 13h112" stroke="currentColor" stroke-width="1" opacity=".5"/><g fill="#9fb08f"><ellipse cx="40" cy="8" rx="7" ry="3" transform="rotate(-25 40 8)"/><ellipse cx="50" cy="18" rx="7" ry="3" transform="rotate(25 50 18)"/><ellipse cx="70" cy="8" rx="7" ry="3" transform="rotate(25 70 8)"/><ellipse cx="80" cy="18" rx="7" ry="3" transform="rotate(-25 80 18)"/></g><circle cx="60" cy="13" r="3" fill="#b8975a"/></svg>';
+function fitH1(){const h=app.querySelector('h1');if(!h)return;let f=58;while(h.scrollWidth>h.clientWidth&&f>28){f-=2;h.style.fontSize=f+'px'}}
+function parts(d){const p=(d.date||"").split('-');return{y:p[0]||"",m:MON[(+p[1]||1)-1],d:String(+p[2]||"")}}
+function calLink(d){const p=(d.date||"").replace(/-/g,'');if(p.length!==8)return'';const n=new Date(+p.slice(0,4),+p.slice(4,6)-1,+p.slice(6,8)+1);const e=n.getFullYear()+String(n.getMonth()+1).padStart(2,'0')+String(n.getDate()).padStart(2,'0');return'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent((d.names||'')+' Wedding')+'&dates='+p+'/'+e+'&location='+encodeURIComponent(d.place||'')}
+function daysTo(d){const p=(d.date||"").split('-');const t=new Date(+p[0],+p[1]-1,+p[2]);const n=new Date();n.setHours(0,0,0,0);return Math.round((t-n)/864e5)}
+function showReveal(d,preview){
+  theme(d.theme);const q=parts(d);const dl=daysTo(d);const cl=calLink(d);
+  app.innerHTML=`${LEAF}<div class="small">${esc(d.top)}</div><h1>${esc(d.title)}</h1><div class="names">${esc(d.names)}</div>
+  <div class="row">${[['Month',q.m],['Day',q.d],['Year',q.y]].map(c=>`<div class="cell"><div class="sc"><div class="val">${esc(c[1])}</div><canvas></canvas></div><span>${c[0]}</span></div>`).join('')}</div>
+  <div class="hint" id="hint">Scratch all three circles</div>
+  <div class="after" id="after"><div class="place">${esc(d.place)}</div><div class="msg">${esc(d.msg)}</div>
+  ${isNaN(dl)?'':`<div class="days">${dl>0?dl+' days to go':dl===0?'Today is the day':'Thank you for celebrating with us'}</div>`}
+  ${cl?`<a class="cal" href="${cl}" target="_blank" rel="noopener">Add to Google Calendar</a>`:''}
+  <button class="again" id="again">Scratch again</button></div>
+  ${preview?'<button class="btn alt" id="back">Back to editor</button>':''}<div class="brand">PartyClickStudio</div>`;
+  fitH1();let done=0;
+  app.querySelectorAll('.sc canvas').forEach(cv=>setupScratch(cv,()=>{done++;if(done===3){document.getElementById('after').classList.add('show');document.getElementById('hint').textContent='';document.getElementById('again').style.display='inline-block';confetti()}}));
+  if(preview)document.getElementById('back').onclick=()=>showMaker(d);
+  document.getElementById('again').onclick=()=>showReveal(d,preview);
+}
+function setupScratch(cv,cb){
+  const ctx=cv.getContext('2d'),r=window.devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;cv.width=W*r;cv.height=H*r;ctx.scale(r,r);
+  const g=ctx.createLinearGradient(0,0,W,H);g.addColorStop(0,'#d6bf8e');g.addColorStop(.5,'#f3e6c6');g.addColorStop(1,'#bf9b5c');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  for(let i=0;i<160;i++){ctx.fillStyle=`rgba(255,255,255,${Math.random()*.35})`;ctx.fillRect(Math.random()*W,Math.random()*H,1.3,1.3)}
+  ctx.fillStyle='rgba(60,50,40,.55)';ctx.font='600 10px Poppins, sans-serif';ctx.textAlign='center';ctx.fillText('SCRATCH',W/2,H/2+4);
+  ctx.globalCompositeOperation='destination-out';let down=false,last=null,fin=false,n=0;
+  const pos=e=>{const b=cv.getBoundingClientRect(),p=e.touches?e.touches[0]:e;return[p.clientX-b.left,p.clientY-b.top]};
+  const line=(a,b)=>{ctx.lineWidth=26;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke()};
+  const start=e=>{e.preventDefault();down=true;last=pos(e);line(last,last)};
+  const move=e=>{if(!down)return;e.preventDefault();const p=pos(e);line(last,p);last=p;if(++n%6===0)check()};
+  const end=()=>{if(down){down=false;check()}};
+  function check(){if(fin)return;const a=ctx.getImageData(0,0,cv.width,cv.height).data;let c=0,t=0;for(let i=3;i<a.length;i+=32){t++;if(a[i]===0)c++}if(c/t>.45){fin=true;cv.style.transition='opacity .6s';cv.style.opacity=0;cb()}}
+  cv.addEventListener('mousedown',start);cv.addEventListener('mousemove',move);window.addEventListener('mouseup',end);
+  cv.addEventListener('touchstart',start,{passive:false});cv.addEventListener('touchmove',move,{passive:false});cv.addEventListener('touchend',end);
+}
+function confetti(){const cv=document.getElementById('confetti'),c=cv.getContext('2d');cv.width=innerWidth;cv.height=innerHeight;const ink=getComputedStyle(document.documentElement).getPropertyValue('--accent');
+  const cols=[ink,'#ffffff','#e9dfc6','#9fb08f'];const ps=Array.from({length:150},()=>({x:Math.random()*cv.width,y:-20-Math.random()*cv.height*.5,w:5+Math.random()*6,h:7+Math.random()*8,vy:2+Math.random()*3,vx:-1+Math.random()*2,a:Math.random()*6,va:-.1+Math.random()*.2,col:cols[Math.floor(Math.random()*cols.length)]}));
+  let f=0;(function tick(){c.clearRect(0,0,cv.width,cv.height);ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.a+=p.va;c.save();c.translate(p.x,p.y);c.rotate(p.a);c.fillStyle=p.col;c.fillRect(-p.w/2,-p.h/2,p.w,p.h);c.restore()});if(++f<300)requestAnimationFrame(tick);else c.clearRect(0,0,cv.width,cv.height)})()}
+function showMaker(d){
+  d=d||Object.assign({},DEF);theme(d.theme);
+  app.innerHTML=`<div class="maker">${LEAF}<div class="small">Save the date link maker</div><h1 style="font-size:44px">Create your link</h1>
+  <p class="note">Type your details, tap Preview, then copy your link and send it by text, WhatsApp or email.</p>
+  <label>Small top line</label><input id="f_top" value="${esc(d.top)}">
+  <label>Main title</label><input id="f_title" value="${esc(d.title)}">
+  <label>Names</label><input id="f_names" value="${esc(d.names)}">
+  <div class="two"><div><label>Wedding date</label><input id="f_date" type="date" value="${esc(d.date)}"></div>
+  <div><label>Colour</label><select id="f_theme"><option value="sage">Sage</option><option value="blush">Blush</option><option value="navy">Navy</option><option value="black">Black</option></select></div></div>
+  <label>Place</label><input id="f_place" value="${esc(d.place)}">
+  <label>Message</label><textarea id="f_msg" rows="2">${esc(d.msg)}</textarea>
+  <button class="btn" id="prev">Preview</button><button class="btn alt" id="make">Create my link</button>
+  <div class="out" id="out"><label>Your link</label><input id="link" readonly><button class="btn" id="copy">Copy link</button>
+  <p class="note">Send the same link to every guest.</p></div><div class="brand">PartyClickStudio</div></div>`;
+  const $=i=>document.getElementById(i);$('f_theme').value=d.theme;$('f_theme').onchange=()=>theme($('f_theme').value);
+  const get=()=>({top:$('f_top').value,title:$('f_title').value,names:$('f_names').value,date:$('f_date').value,place:$('f_place').value,msg:$('f_msg').value,theme:$('f_theme').value});
+  $('prev').onclick=()=>{scrollTo(0,0);showReveal(get(),true)};
+  $('make').onclick=()=>{$('link').value=(MAKER?new URL('../',location.href).href:location.href.split('#')[0])+'#'+enc(get());$('out').style.display='block'};
+  $('copy').onclick=()=>{const i=$('link');i.select();try{navigator.clipboard.writeText(i.value)}catch(e){document.execCommand('copy')}$('copy').textContent='Copied!'};
+}
+function showEmpty(){app.innerHTML=LEAF+'<div class="small">Save the date</div><h1>Nothing here yet</h1><p class="note">This link is empty. Please ask the sender for the full link.</p><div class="brand">PartyClickStudio</div>'}
+const data=readData();if(data)showReveal(data,false);else if(MAKER)showMaker();else showEmpty();
+</script>
+</body>
+</html>

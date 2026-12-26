@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Spin to Reveal</title>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f1ea;--ink:#4a3f38;--accent:#c9a26b}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%;background:var(--bg);color:var(--ink);font-family:Poppins,system-ui,sans-serif}
+body{display:flex;justify-content:center;padding:18px 12px 40px;overflow-x:hidden}
+.card{width:100%;max-width:420px;background:#fffdf9;border-radius:28px;box-shadow:0 18px 50px rgba(74,63,56,.15);padding:32px 20px 28px;text-align:center;position:relative;overflow:hidden}
+.small{font-size:12px;letter-spacing:4px;text-transform:uppercase;color:#9b8b7e}
+h1{font-family:"Great Vibes",cursive;font-weight:400;font-size:54px;line-height:1.15;margin:6px 0 2px;white-space:nowrap}
+.names{font-size:15px;margin-bottom:16px}
+.wrap{position:relative;width:300px;height:300px;margin:0 auto}
+.wrap canvas{width:300px;height:300px;border-radius:50%;box-shadow:0 0 0 6px #fff,0 0 0 8px var(--accent),0 12px 30px rgba(0,0,0,.12)}
+.pin{position:absolute;left:50%;top:-14px;transform:translateX(-50%);width:0;height:0;border-left:16px solid transparent;border-right:16px solid transparent;border-top:30px solid var(--ink);filter:drop-shadow(0 2px 2px rgba(0,0,0,.25));z-index:2}
+.hub{position:absolute;left:50%;top:50%;width:70px;height:70px;margin:-35px 0 0 -35px;border-radius:50%;background:#fff;border:3px solid var(--accent);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:14px;letter-spacing:1px;cursor:pointer;z-index:2;color:var(--ink)}
+.res{margin-top:18px;min-height:70px}
+.res b{display:block;font-family:"Great Vibes",cursive;font-weight:400;font-size:52px;line-height:1.1;opacity:0;transform:scale(.6);transition:all .7s}
+.res b.show{opacity:1;transform:scale(1)}
+.msg{font-size:15px;opacity:0;transition:opacity 1s;margin-top:4px}
+.msg.show{opacity:1}
+.date{margin-top:6px;font-size:12px;letter-spacing:3px;color:#9b8b7e;text-transform:uppercase}
+.hint{font-size:13px;color:#9b8b7e;margin-top:12px}
+.again{margin-top:14px;background:none;border:1px solid var(--accent);color:var(--ink);border-radius:30px;padding:9px 20px;font:inherit;font-size:13px;display:none}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:9}
+.maker label{display:block;text-align:left;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#9b8b7e;margin:14px 0 5px}
+.maker input,.maker select,.maker textarea{width:100%;border:1px solid #e3d8cb;border-radius:12px;padding:11px 12px;font:inherit;font-size:16px;background:#fff;color:var(--ink)}
+.two{display:flex;gap:10px}.two>div{flex:1}
+.btn{display:block;width:100%;margin-top:20px;background:var(--ink);color:#fff;border:0;border-radius:30px;padding:14px;font:inherit;font-weight:600;font-size:15px}
+.btn.alt{background:var(--accent)}
+.out{margin-top:16px;display:none}
+.note{font-size:12px;color:#9b8b7e;margin-top:10px;line-height:1.5}
+.brand{margin-top:22px;font-size:10px;letter-spacing:3px;color:#c4b6a8;text-transform:uppercase}
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+<div class="card" id="app"></div>
+<script>
+const MAKER=false;
+const DEF={top:"Boy or Girl?",title:"Spin to Reveal",names:"Baby Carter",slices:"Boy, Girl, Boy, Girl, Boy, Girl, Boy, Girl",answer:"Girl",result:"It's a Girl!",msg:"Our little one arrives this spring. We love you!",date:"Due April 2027",colors:"pinkblue"};
+const PAL={pinkblue:['#e3a1b4','#7fa7c9','#f2d3dc','#c9dbe9'],gold:['#c9a26b','#e9d6b8','#b38a55','#f4e7cc'],rainbow:['#e8a0a0','#f2c48d','#f3e29b','#a9d3a7','#9cc3e0','#c3a9e0'],sage:['#9fb08f','#e6ead9','#7f9472','#d4ddc6']};
+function readData(){try{const h=location.hash.slice(1);if(!h)return null;return Object.assign({},DEF,JSON.parse(decodeURIComponent(escape(atob(h.replace(/-/g,'+').replace(/_/g,'/'))))))}catch(e){return null}}
+function enc(o){return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function esc(s){return String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+const list=d=>String(d.slices||'').split(',').map(s=>s.trim()).filter(Boolean).slice(0,16);
+function drawWheel(cv,items,cols){
+  const r=window.devicePixelRatio||1,S=300;cv.width=S*r;cv.height=S*r;const c=cv.getContext('2d');c.scale(r,r);
+  const n=items.length,a=2*Math.PI/n;
+  for(let i=0;i<n;i++){c.beginPath();c.moveTo(150,150);c.arc(150,150,150,-Math.PI/2+i*a,-Math.PI/2+(i+1)*a);c.closePath();c.fillStyle=cols[i%cols.length];c.fill();c.strokeStyle='#fff';c.lineWidth=2;c.stroke();
+    c.save();c.translate(150,150);c.rotate(-Math.PI/2+(i+.5)*a);c.textAlign='right';c.fillStyle='#fff';c.font=`600 ${n>10?12:15}px Poppins, sans-serif`;c.shadowColor='rgba(0,0,0,.25)';c.shadowBlur=3;
+    let t=items[i];if(t.length>14)t=t.slice(0,13)+'…';c.fillText(t,138,5);c.restore()}
+}
+function showReveal(d,preview){
+  const items=list(d);if(!items.length)items.push('?');const cols=PAL[d.colors]||PAL.pinkblue;
+  app.innerHTML=`<div class="small">${esc(d.top)}</div><h1>${esc(d.title)}</h1><div class="names">${esc(d.names)}</div>
+  <div class="wrap"><div class="pin"></div><canvas id="wh"></canvas><div class="hub" id="spin">SPIN</div></div>
+  <div class="hint" id="hint">Tap SPIN to find out</div>
+  <div class="res"><b id="rb">${esc(d.result||d.answer)}</b><div class="msg" id="msg">${esc(d.msg)}<div class="date">${esc(d.date)}</div></div></div>
+  <button class="again" id="again">Spin again</button>
+  ${preview?'<button class="btn alt" id="back">Back to editor</button>':''}<div class="brand">PartyClickStudio</div>`;
+  const h=app.querySelector('h1');let f=54;while(h.scrollWidth>h.clientWidth&&f>26){f-=2;h.style.fontSize=f+'px'}
+  const cv=document.getElementById('wh');drawWheel(cv,items,cols);
+  const idx=items.map((x,i)=>[x,i]).filter(x=>x[0].toLowerCase()===String(d.answer).trim().toLowerCase()).map(x=>x[1]);
+  const target=idx.length?idx[Math.floor(Math.random()*idx.length)]:0;let busy=false,doneOnce=false;
+  document.getElementById('spin').onclick=()=>{if(busy||doneOnce)return;busy=true;document.getElementById('hint').textContent='';
+    const a=360/items.length,stop=360*6+(360-(target+.5)*a)+(Math.random()-.5)*a*.6;const t0=performance.now(),T=5200;
+    (function an(now){const p=Math.min(1,(now-t0)/T),e=1-Math.pow(1-p,4);cv.style.transform=`rotate(${stop*e}deg)`;if(p<1)requestAnimationFrame(an);else{busy=false;doneOnce=true;document.getElementById('rb').classList.add('show');document.getElementById('msg').classList.add('show');document.getElementById('again').style.display='inline-block';confetti(cols)}})(t0)};
+  if(preview)document.getElementById('back').onclick=()=>showMaker(d);
+  document.getElementById('again').onclick=()=>showReveal(d,preview);
+}
+function confetti(cols){const cv=document.getElementById('confetti'),c=cv.getContext('2d');cv.width=innerWidth;cv.height=innerHeight;cols=cols.concat(['#ffffff','#c9a26b']);
+  const ps=Array.from({length:160},()=>({x:Math.random()*cv.width,y:-20-Math.random()*cv.height*.5,w:6+Math.random()*6,h:8+Math.random()*8,vy:2+Math.random()*3,vx:-1+Math.random()*2,a:Math.random()*6,va:-.1+Math.random()*.2,col:cols[Math.floor(Math.random()*cols.length)]}));
+  let f=0;(function tick(){c.clearRect(0,0,cv.width,cv.height);ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.a+=p.va;c.save();c.translate(p.x,p.y);c.rotate(p.a);c.fillStyle=p.col;c.fillRect(-p.w/2,-p.h/2,p.w,p.h);c.restore()});if(++f<320)requestAnimationFrame(tick);else c.clearRect(0,0,cv.width,cv.height)})()}
+function showMaker(d){
+  d=d||Object.assign({},DEF);
+  app.innerHTML=`<div class="maker"><div class="small">Spin the wheel link maker</div><h1 style="font-size:44px">Create your link</h1>
+  <p class="note">Type your details, tap Preview, then copy your link and send it by text, WhatsApp or email.</p>
+  <label>Small top line</label><input id="f_top" value="${esc(d.top)}">
+  <label>Main title</label><input id="f_title" value="${esc(d.title)}">
+  <label>Names</label><input id="f_names" value="${esc(d.names)}">
+  <label>Wheel slices (separate with commas)</label><textarea id="f_slices" rows="2">${esc(d.slices)}</textarea>
+  <div class="two"><div><label>Where it stops</label><input id="f_answer" value="${esc(d.answer)}"></div>
+  <div><label>Colours</label><select id="f_colors"><option value="pinkblue">Pink & blue</option><option value="gold">Gold</option><option value="sage">Sage</option><option value="rainbow">Rainbow</option></select></div></div>
+  <p class="note" style="text-align:left">"Where it stops" must match one slice word exactly.</p>
+  <label>Big text after the spin</label><input id="f_result" value="${esc(d.result)}">
+  <label>Message</label><textarea id="f_msg" rows="2">${esc(d.msg)}</textarea>
+  <label>Date line</label><input id="f_date" value="${esc(d.date)}">
+  <button class="btn" id="prev">Preview</button><button class="btn alt" id="make">Create my link</button>
+  <div class="out" id="out"><label>Your link</label><input id="link" readonly><button class="btn" id="copy">Copy link</button>
+  <p class="note">Keep the link secret until the big moment.</p></div><div class="brand">PartyClickStudio</div></div>`;
+  const $=i=>document.getElementById(i);$('f_colors').value=d.colors;
+  const get=()=>({top:$('f_top').value,title:$('f_title').value,names:$('f_names').value,slices:$('f_slices').value,answer:$('f_answer').value,colors:$('f_colors').value,result:$('f_result').value,msg:$('f_msg').value,date:$('f_date').value});
+  $('prev').onclick=()=>{scrollTo(0,0);showReveal(get(),true)};
+  $('make').onclick=()=>{$('link').value=(MAKER?new URL('../',location.href).href:location.href.split('#')[0])+'#'+enc(get());$('out').style.display='block'};
+  $('copy').onclick=()=>{const i=$('link');i.select();try{navigator.clipboard.writeText(i.value)}catch(e){document.execCommand('copy')}$('copy').textContent='Copied!'};
+}
+function showEmpty(){app.innerHTML='<div class="small">Spin to reveal</div><h1>Nothing here yet</h1><p class="note">This link is empty. Please ask the sender for the full link.</p><div class="brand">PartyClickStudio</div>'}
+const data=readData();if(data)showReveal(data,false);else if(MAKER)showMaker();else showEmpty();
+</script>
+</body>
+</html>

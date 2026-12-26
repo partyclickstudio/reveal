@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Open When Letters</title>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Caveat:wght@500&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f7ece9;--ink:#5b3b3f;--env:#e8c3c3;--flap:#d9a5a8;--accent:#c79a8a}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%;background:var(--bg);color:var(--ink);font-family:Poppins,system-ui,sans-serif}
+body{display:flex;justify-content:center;padding:18px 12px 40px;overflow-x:hidden}
+.card{width:100%;max-width:440px;background:#fffdfb;border-radius:28px;box-shadow:0 18px 50px rgba(91,59,63,.14);padding:30px 18px 26px;text-align:center}
+.small{font-size:12px;letter-spacing:4px;text-transform:uppercase;color:#a58a85}
+h1{font-family:"Great Vibes",cursive;font-weight:400;font-size:52px;line-height:1.15;margin:6px 0 2px;white-space:nowrap}
+.names{font-size:15px;margin-bottom:18px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.env{position:relative;aspect-ratio:1.45;border:0;background:var(--env);border-radius:8px;cursor:pointer;font:inherit;color:var(--ink);overflow:hidden;box-shadow:0 6px 14px rgba(91,59,63,.12)}
+.env:before{content:"";position:absolute;left:0;right:0;bottom:0;height:62%;background:linear-gradient(to top right,var(--env) 49.5%,transparent 50.5%) left/50.2% 100% no-repeat,linear-gradient(to top left,var(--env) 49.5%,transparent 50.5%) right/50.2% 100% no-repeat;filter:brightness(.96);z-index:2}
+.env .flap{position:absolute;left:0;right:0;top:0;height:58%;background:var(--flap);clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .6s;z-index:3}
+.env .seal{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-18px 0 0 -13px;border-radius:50%;background:var(--accent);z-index:4;box-shadow:0 0 0 3px rgba(255,255,255,.4)}
+.env .lab{position:absolute;left:6px;right:6px;bottom:8px;z-index:4;font-family:Caveat,cursive;font-size:19px;line-height:1.05}
+.env.open .flap{transform:rotateX(180deg);z-index:1}
+.env.open .seal{opacity:0}
+.modal{position:fixed;inset:0;background:rgba(40,25,27,.55);display:none;align-items:center;justify-content:center;padding:20px;z-index:5}
+.modal.show{display:flex}
+.letter{background:#fffaf3;border-radius:6px;max-width:360px;width:100%;padding:28px 24px;text-align:left;animation:up .5s;box-shadow:0 20px 40px rgba(0,0,0,.25);background-image:repeating-linear-gradient(transparent 0 31px,#f0e2d6 31px 32px)}
+@keyframes up{from{transform:translateY(60px);opacity:0}}
+.letter h3{font-family:"Great Vibes",cursive;font-weight:400;font-size:36px;color:var(--ink);margin-bottom:6px}
+.letter p{font-family:Caveat,cursive;font-size:24px;line-height:32px;white-space:pre-wrap}
+.letter .from{text-align:right;margin-top:10px}
+.close{display:block;margin:18px auto 0;background:var(--ink);color:#fff;border:0;border-radius:30px;padding:11px 26px;font:inherit}
+.maker label{display:block;text-align:left;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#a58a85;margin:14px 0 5px}
+.maker input,.maker select,.maker textarea{width:100%;border:1px solid #ead7d2;border-radius:12px;padding:11px 12px;font:inherit;font-size:16px;background:#fff;color:var(--ink)}
+.two{display:flex;gap:10px}.two>div{flex:1}
+.lt{border:1px dashed #e2c9c4;border-radius:16px;padding:4px 12px 12px;margin-top:12px;position:relative}
+.rm{position:absolute;right:10px;top:10px;background:none;border:0;color:#a58a85;font:inherit;font-size:12px;text-decoration:underline}
+.btn{display:block;width:100%;margin-top:18px;background:var(--ink);color:#fff;border:0;border-radius:30px;padding:14px;font:inherit;font-weight:600;font-size:15px}
+.btn.alt{background:var(--accent)}.btn.line{background:none;color:var(--ink);border:1px solid var(--accent)}
+.out{margin-top:16px;display:none}
+.note{font-size:12px;color:#a58a85;margin-top:10px;line-height:1.5}
+.brand{margin-top:22px;font-size:10px;letter-spacing:3px;color:#cdb8b3;text-transform:uppercase}
+@media (prefers-reduced-motion:reduce){.env .flap{transition:none}.letter{animation:none}}
+</style>
+</head>
+<body>
+<div class="card" id="app"></div>
+<div class="modal" id="modal"><div class="letter"><h3 id="lh"></h3><p id="lp"></p><p class="from" id="lf"></p><button class="close" id="lc">Close</button></div></div>
+<script>
+const MAKER=false;
+const DEF={top:"A little love for every moment",title:"Open When",to:"For Sophie",from:"Love, Daniel",theme:"blush",letters:[
+["Open when you miss me","Close your eyes and remember our first walk by the lake. I'm counting the days until I see you again."],
+["Open when you can't sleep","Think of the stars we watched together. I'm looking at the same sky."],
+["Open when you need a laugh","Remember when we got lost and ended up at the best pizza place ever?"],
+["Open when you feel sad","You are stronger than you know, and I am always on your side."],
+["Open when it's your birthday","Happy birthday! Today is all about you. I love you more every year."],
+["Open when you need a hug","Here is the biggest hug I can send through a phone. Consider yourself squeezed!"]]};
+const TH={blush:['#f7ece9','#5b3b3f','#e8c3c3','#d9a5a8','#c79a8a'],kraft:['#f2ebe1','#4b3a2c','#d9bf9b','#c6a67c','#8f6b4a'],sage:['#eef0e8','#3f4a3c','#cdd8c2','#b3c3a5','#7f9472'],navy:['#e9edf2','#22324a','#b9c6d8','#9eb0c8','#b8975a']};
+function readData(){try{const h=location.hash.slice(1);if(!h)return null;return Object.assign({},DEF,JSON.parse(decodeURIComponent(escape(atob(h.replace(/-/g,'+').replace(/_/g,'/'))))))}catch(e){return null}}
+function enc(o){return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function esc(s){return String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function theme(t){const c=TH[t]||TH.blush,r=document.documentElement.style;['--bg','--ink','--env','--flap','--accent'].forEach((k,i)=>r.setProperty(k,c[i]))}
+function showReveal(d,preview){
+  theme(d.theme);const L=(d.letters||[]).slice(0,12);
+  app.innerHTML=`<div class="small">${esc(d.top)}</div><h1>${esc(d.title)}</h1><div class="names">${esc(d.to)}</div>
+  <div class="grid">${L.map((l,i)=>`<button class="env" data-i="${i}"><span class="flap"></span><span class="seal"></span><span class="lab">${esc(l[0])}</span></button>`).join('')}</div>
+  <p class="note">Tap an envelope when the moment comes.</p>
+  ${preview?'<button class="btn alt" id="back">Back to editor</button>':''}<div class="brand">PartyClickStudio</div>`;
+  const h=app.querySelector('h1');let f=52;while(h.scrollWidth>h.clientWidth&&f>26){f-=2;h.style.fontSize=f+'px'}
+  app.querySelectorAll('.env').forEach(b=>b.onclick=()=>{const l=L[+b.dataset.i];b.classList.add('open');
+    setTimeout(()=>{lh.textContent=l[0];lp.textContent=l[1];lf.textContent=d.from;modal.classList.add('show')},550)});
+  if(preview)document.getElementById('back').onclick=()=>showMaker(d);
+}
+lc.onclick=()=>modal.classList.remove('show');
+function showMaker(d){
+  d=d||JSON.parse(JSON.stringify(DEF));theme(d.theme);
+  const row=(l,i)=>`<div class="lt"><button class="rm" data-r="${i}">Remove</button><label>Envelope ${i+1} label</label><input class="ll" value="${esc(l[0])}"><label>Letter</label><textarea class="lx" rows="3">${esc(l[1])}</textarea></div>`;
+  app.innerHTML=`<div class="maker"><div class="small">Open when letters link maker</div><h1 style="font-size:44px">Create your link</h1>
+  <p class="note">Write your letters, tap Preview, then copy your link and send it by text, WhatsApp or email.</p>
+  <label>Small top line</label><input id="f_top" value="${esc(d.top)}">
+  <label>Main title</label><input id="f_title" value="${esc(d.title)}">
+  <div class="two"><div><label>To</label><input id="f_to" value="${esc(d.to)}"></div><div><label>From</label><input id="f_from" value="${esc(d.from)}"></div></div>
+  <label>Colours</label><select id="f_theme"><option value="blush">Blush pink</option><option value="kraft">Kraft brown</option><option value="sage">Sage green</option><option value="navy">Navy</option></select>
+  <div id="rows">${d.letters.map(row).join('')}</div>
+  <button class="btn line" id="add">+ Add a letter (up to 12)</button>
+  <button class="btn" id="prev">Preview</button><button class="btn alt" id="make">Create my link</button>
+  <div class="out" id="out"><label>Your link</label><input id="link" readonly><button class="btn" id="copy">Copy link</button>
+  <p class="note">Only people with your link can read the letters.</p></div><div class="brand">PartyClickStudio</div></div>`;
+  const $=i=>document.getElementById(i);$('f_theme').value=d.theme;$('f_theme').onchange=()=>theme($('f_theme').value);
+  const get=()=>({top:$('f_top').value,title:$('f_title').value,to:$('f_to').value,from:$('f_from').value,theme:$('f_theme').value,letters:[...app.querySelectorAll('.lt')].map(x=>[x.querySelector('.ll').value,x.querySelector('.lx').value]).filter(x=>x[0]||x[1])});
+  app.querySelectorAll('.rm').forEach(b=>b.onclick=()=>{const g=get();g.letters.splice(+b.dataset.r,1);showMaker(g)});
+  $('add').onclick=()=>{const g=get();if(g.letters.length<12){g.letters.push(['Open when ...',''])}showMaker(g)};
+  $('prev').onclick=()=>{scrollTo(0,0);showReveal(get(),true)};
+  $('make').onclick=()=>{$('link').value=(MAKER?new URL('../',location.href).href:location.href.split('#')[0])+'#'+enc(get());$('out').style.display='block'};
+  $('copy').onclick=()=>{const i=$('link');i.select();try{navigator.clipboard.writeText(i.value)}catch(e){document.execCommand('copy')}$('copy').textContent='Copied!'};
+}
+function showEmpty(){app.innerHTML='<div class="small">Open when letters</div><h1>Nothing here yet</h1><p class="note">This link is empty. Please ask the sender for the full link.</p><div class="brand">PartyClickStudio</div>'}
+const data=readData();if(data)showReveal(data,false);else if(MAKER)showMaker();else showEmpty();
+</script>
+</body>
+</html>
