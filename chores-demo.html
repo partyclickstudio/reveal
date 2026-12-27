@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#4f6bed">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Chore Chart">
+<title>Chore Chart</title>
+<link rel="apple-touch-icon" href="chores-icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f6ff;--ink:#27304d;--k:#4f6bed;--soft:#e4e9ff;--card:#fff;--line:#e3e7f5;--star:#f5b301}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%;background:var(--bg);color:var(--ink);font-family:Fredoka,system-ui,sans-serif;font-size:16px}
+body{padding-bottom:calc(78px + env(safe-area-inset-bottom))}
+button,input,select{font:inherit;color:inherit}
+.demo{background:var(--star);color:#3a2a00;font-size:13px;text-align:center;padding:6px 10px}
+main{max-width:560px;margin:0 auto;padding:14px 12px}
+.kids{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:none}
+.kid{flex:none;display:flex;align-items:center;gap:8px;border:0;border-radius:40px;padding:6px 16px 6px 6px;background:#fff;cursor:pointer;font-weight:500;box-shadow:0 2px 0 var(--line)}
+.kid i{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-style:normal;font-weight:600}
+.kid.on{background:var(--k);color:#fff}
+.hero{background:var(--k);color:#fff;border-radius:26px;padding:18px;display:flex;align-items:center;gap:16px}
+.ring{width:92px;height:92px;flex:none;position:relative}
+.ring svg{width:92px;height:92px;transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:22px}
+.hero h1{font-size:26px;font-weight:600;line-height:1.1}
+.hero p{font-size:14px;opacity:.9;margin-top:4px}
+.bal{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.22);border-radius:20px;padding:4px 12px;margin-top:8px;font-weight:600}
+.card{background:var(--card);border-radius:22px;padding:14px;margin-top:12px;box-shadow:0 2px 0 var(--line)}
+h2{font-size:19px;font-weight:600;margin-bottom:8px}
+.chore{display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:2px dashed var(--line);cursor:pointer;user-select:none}
+.chore:last-child{border-bottom:0}
+.tick{width:40px;height:40px;border-radius:14px;border:3px solid var(--k);flex:none;display:flex;align-items:center;justify-content:center;font-size:22px;color:#fff;transition:transform .2s}
+.chore.done .tick{background:var(--k);transform:scale(1.05)}
+.chore .nm{flex:1;font-size:18px;line-height:1.25;word-break:break-word}
+.chore.done .nm{opacity:.55;text-decoration:line-through}
+.stars{color:var(--star);font-size:18px;letter-spacing:1px;white-space:nowrap}
+.empty{font-size:15px;opacity:.65;padding:8px 2px}
+.btn{display:block;width:100%;border:0;border-radius:40px;padding:13px;background:var(--k);color:#fff;font-weight:600;font-size:16px;margin-top:10px;cursor:pointer}
+.btn.line{background:none;border:2px solid var(--k);color:var(--k)}
+.btn.sm{display:inline-block;width:auto;padding:7px 14px;font-size:14px;margin:0}
+.in{width:100%;border:2px solid var(--line);border-radius:14px;padding:11px 12px;background:#fff;font-size:16px}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.f2>*{min-width:0}
+.lab{display:block;font-size:13px;opacity:.75;margin-top:8px}
+.days{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
+.days button{width:38px;height:34px;border-radius:10px;border:2px solid var(--line);background:#fff;font-size:12px;cursor:pointer}
+.days button.on{background:var(--k);border-color:var(--k);color:#fff}
+.row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}.row .g{flex:1;min-width:0}
+.x{background:none;border:0;font-size:22px;opacity:.45;cursor:pointer;padding:2px 6px}
+.rw{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.rw:last-child{border-bottom:0}
+.rw .g{flex:1}.rw .cost{color:var(--star);font-weight:600;white-space:nowrap}
+.week{width:100%;border-collapse:collapse;font-size:13px;table-layout:fixed}
+.week th{font-weight:500;opacity:.7;padding:4px 0}
+.week td{text-align:center;padding:5px 0;border-top:1px solid var(--line)}
+.week td:first-child{text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:4px}
+.week .dot{display:inline-block;width:18px;height:18px;border-radius:6px;background:var(--soft)}
+.week .dot.y{background:var(--k)}.week .dot.n{background:transparent}
+.week th.today{color:var(--k);opacity:1;font-weight:600}
+nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:5}
+nav button{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:#8b93b3;padding:4px 6px;min-width:56px;cursor:pointer}
+nav button svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.9}
+nav button.on{color:var(--k);font-weight:600}
+.toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:20px;padding:9px 16px;font-size:14px;opacity:0;transition:opacity .3s;z-index:9;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1}
+.fly{position:fixed;z-index:8;font-size:34px;color:var(--star);pointer-events:none;animation:fl 1s ease-out forwards}
+@keyframes fl{to{transform:translateY(-140px) scale(1.6);opacity:0}}
+canvas#cf{position:fixed;inset:0;pointer-events:none;z-index:9}
+.note{font-size:13px;opacity:.75;line-height:1.5;margin-top:6px}
+.brand{text-align:center;font-size:10px;letter-spacing:3px;opacity:.4;text-transform:uppercase;margin:16px 0 4px}
+.cols{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.cols button{width:34px;height:34px;border-radius:50%;border:3px solid #fff;cursor:pointer;box-shadow:0 0 0 2px var(--line)}
+.cols button.on{box-shadow:0 0 0 3px var(--ink)}
+.hist{font-size:13px;opacity:.8;padding:4px 0}
+.modal{position:fixed;inset:0;background:rgba(20,25,45,.5);display:flex;align-items:center;justify-content:center;z-index:20;padding:20px}
+.modal .card{width:100%;max-width:340px;text-align:center}
+</style>
+</head>
+<body>
+<canvas id="cf"></canvas>
+<div class="demo" id="demobar" style="display:none">Demo with sample kids. Buy the chore chart to set up your own family.</div>
+<main id="main"></main>
+<nav id="nav"></nav>
+<div class="toast" id="toast"></div>
+<script>
+const DEMO=true;
+const KEY=DEMO?'chores_demo_v1':'chores_v1';
+const COLORS=['#4f6bed','#ef5b8a','#1fa67a','#f08a24','#8b5cf6','#0ea5c6'];
+const DN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const uid=()=>Math.random().toString(36).slice(2,9);
+const dk=d=>{const x=d||new Date();return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
+function fresh(){return{kids:[],chores:[],rewards:[{id:uid(),n:'Pick the movie tonight',c:10},{id:uid(),n:'Ice cream treat',c:15},{id:uid(),n:'30 minutes extra play time',c:20}],done:{},spent:[],pin:''}}
+function demoData(){const d=fresh();const a={id:uid(),n:'Mia',c:COLORS[1]},b={id:uid(),n:'Leo',c:COLORS[0]};d.kids=[a,b];
+  const C=[[a,'Make my bed',1],[a,'Brush teeth',1],[a,'Feed the cat',2],[a,'Homework',2],[a,'Tidy my toys',1],[b,'Make my bed',1],[b,'Brush teeth',1],[b,'Set the table',2],[b,'Read for 20 minutes',2],[b,'Put clothes in the basket',1]];
+  d.chores=C.map(c=>({id:uid(),k:c[0].id,n:c[1],s:c[2],days:[0,1,2,3,4,5,6]}));
+  for(let back=1;back<=6;back++){const t=new Date();t.setDate(t.getDate()-back);const key=dk(t);d.chores.forEach((c,i)=>{if(back<=3&&c.k===a.id||(i+back)%4!==0){d.done[key]=d.done[key]||{};d.done[key][c.id]=1}})}
+  const today=dk();d.done[today]={};d.chores.filter(c=>c.k===a.id).slice(0,2).forEach(c=>d.done[today][c.id]=1);
+  d.spent=[{k:a.id,n:'Pick the movie tonight',c:10,d:today}];return d}
+let S;
+function load(){try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v&&v.kids)return Object.assign(fresh(),v)}catch(e){}return DEMO?demoData():fresh()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Could not save on this device')}}
+S=load();
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),1800)}
+let cur=null,tab='today';
+const kid=()=>S.kids.find(k=>k.id===cur)||S.kids[0];
+const todays=(k,d)=>S.chores.filter(c=>c.k===k.id&&c.days.includes((d||new Date()).getDay()));
+const earned=k=>Object.values(S.done).reduce((a,day)=>a+S.chores.filter(c=>c.k===k.id&&day[c.id]).reduce((x,c)=>x+c.s,0),0);
+const balance=k=>earned(k)-S.spent.filter(s=>s.k===k.id).reduce((a,s)=>a+s.c,0);
+function streak(k){let n=0;const t=new Date();for(let i=0;i<366;i++){const d=new Date(t);d.setDate(t.getDate()-i);const L=todays(k,d);if(!L.length){continue}const day=S.done[dk(d)]||{};if(L.every(c=>day[c.id]))n++;else{if(i===0)continue;break}}return n}
+function confetti(){const c=$('#cf'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;const P=Array.from({length:140},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height*.5,r:5+Math.random()*6,v:2.5+Math.random()*3,w:Math.random()*6,c:COLORS[Math.random()*6|0]}));let n=0;
+  (function f(){x.clearRect(0,0,c.width,c.height);P.forEach(p=>{p.y+=p.v;p.w+=.1;x.fillStyle=p.c;x.save();x.translate(p.x+Math.sin(p.w)*10,p.y);x.rotate(p.w);x.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);x.restore()});if(++n<300)requestAnimationFrame(f);else x.clearRect(0,0,c.width,c.height)})()}
+const I={today:'<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>',week:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',rewards:'<rect x="3" y="9" width="18" height="12" rx="2"/><path d="M12 9v12M3 13h18M12 9c-2-4-6-4-6-1.5S10 9 12 9c2 0 6 0 6-1.5S14 5 12 9"/>',setup:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/>'};
+function nav(){$('#nav').innerHTML=[['today','Today'],['week','Week'],['rewards','Rewards'],['setup','Parents']].map(t=>`<button data-t="${t[0]}" class="${tab===t[0]?'on':''}"><svg viewBox="0 0 24 24">${I[t[0]]}</svg>${t[1]}</button>`).join('');
+  document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{if(b.dataset.t==='setup'&&S.pin&&tab!=='setup')return askPin(()=>{tab='setup';render()});tab=b.dataset.t;scrollTo(0,0);render()})}
+function kidBar(){if(!S.kids.length)return'';return`<div class="kids">${S.kids.map(k=>`<button class="kid ${k.id===kid().id?'on':''}" data-k="${k.id}"><i style="background:${k.c}">${esc(k.n.slice(0,1).toUpperCase())}</i>${esc(k.n)}</button>`).join('')}</div>`}
+function bindKids(){document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{cur=b.dataset.k;render()})}
+function render(){const db=$('#demobar');if(DEMO&&db)db.style.display='block';if(!cur&&S.kids[0])cur=S.kids[0].id;const k=kid();document.documentElement.style.setProperty('--k',k?k.c:COLORS[0]);document.querySelector('meta[name=theme-color]').content=k?k.c:COLORS[0];nav();
+  if(!S.kids.length&&tab!=='setup'){$('#main').innerHTML=`<div class="card" style="text-align:center;padding:28px 18px"><h2 style="font-size:24px">Welcome!</h2><p class="note">Add your kids and their chores to start.</p><button class="btn" id="go">Set up my family</button></div><div class="brand">PartyClickStudio</div>`;$('#go').onclick=()=>{tab='setup';render()};return}
+  ({today,week,rewards,setup})[tab]()}
+function today(){const k=kid(),L=todays(k),day=S.done[dk()]||{},n=L.filter(c=>day[c.id]).length,p=L.length?n/L.length:0,st=streak(k);
+  $('#main').innerHTML=kidBar()+`<div class="hero"><div class="ring"><svg viewBox="0 0 92 92"><circle cx="46" cy="46" r="38" stroke="rgba(255,255,255,.3)" stroke-width="10" fill="none"/><circle cx="46" cy="46" r="38" stroke="#fff" stroke-width="10" fill="none" stroke-linecap="round" stroke-dasharray="${2*Math.PI*38}" stroke-dashoffset="${2*Math.PI*38*(1-p)}" style="transition:stroke-dashoffset .5s"/></svg><b>${n}/${L.length}</b></div>
+  <div><h1>${p===1&&L.length?'All done, '+esc(k.n)+'!':'Hi '+esc(k.n)+'!'}</h1><p>${new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})}${st>1?' · '+st+' day streak':''}</p><span class="bal">★ ${balance(k)} star${balance(k)===1?'':'s'}</span></div></div>
+  <div class="card"><h2>Today's chores</h2>${L.map(c=>`<div class="chore ${day[c.id]?'done':''}" data-c="${c.id}"><div class="tick">${day[c.id]?'✓':''}</div><div class="nm">${esc(c.n)}</div><div class="stars">${'★'.repeat(c.s)}</div></div>`).join('')||'<div class="empty">No chores today. Enjoy your day!</div>'}</div><div class="brand">PartyClickStudio</div>`;
+  bindKids();
+  document.querySelectorAll('.chore').forEach(el=>el.onclick=ev=>{const id=el.dataset.c,key=dk();S.done[key]=S.done[key]||{};const c=S.chores.find(x=>x.id===id);
+    if(S.done[key][id]){delete S.done[key][id];save();today();toast('Unticked');return}
+    S.done[key][id]=1;save();const r=el.getBoundingClientRect();const f=document.createElement('div');f.className='fly';f.textContent='★'.repeat(c.s);f.style.left=(r.right-70)+'px';f.style.top=(r.top)+'px';document.body.appendChild(f);setTimeout(()=>f.remove(),1000);
+    const all=todays(kid()).every(x=>S.done[key][x.id]);today();if(all){confetti();toast('Amazing! All chores done!')}else toast('+'+c.s+' star'+(c.s>1?'s':''))})}
+function week(){const k=kid(),t=new Date(),days=[];for(let i=6;i>=0;i--){const d=new Date(t);d.setDate(t.getDate()-i);days.push(d)}
+  const L=S.chores.filter(c=>c.k===k.id);let tot=0;
+  const rows=L.map(c=>`<tr><td>${esc(c.n)}</td>${days.map(d=>{const due=c.days.includes(d.getDay()),y=(S.done[dk(d)]||{})[c.id];if(y)tot+=c.s;return`<td><span class="dot ${y?'y':due?'':'n'}"></span></td>`}).join('')}</tr>`).join('');
+  $('#main').innerHTML=kidBar()+`<div class="card"><h2>${esc(k.n)}'s week</h2>${L.length?`<table class="week"><tr><th style="width:38%"></th>${days.map((d,i)=>`<th class="${i===6?'today':''}">${DN[d.getDay()].slice(0,2)}</th>`).join('')}</tr>${rows}</table>`:'<div class="empty">No chores yet.</div>'}
+  <p class="note">Coloured box = done. Empty box = not done. Blank = not due that day.</p></div>
+  <div class="card"><div style="display:flex;justify-content:space-between"><span>Stars this week</span><b class="stars">★ ${tot}</b></div><div style="display:flex;justify-content:space-between;margin-top:6px"><span>Stars to spend</span><b class="stars">★ ${balance(k)}</b></div><div style="display:flex;justify-content:space-between;margin-top:6px"><span>Streak (all chores done)</span><b>${streak(k)} days</b></div></div><div class="brand">PartyClickStudio</div>`;bindKids()}
+function rewards(){const k=kid(),b=balance(k),H=S.spent.filter(s=>s.k===k.id).slice(-6).reverse();
+  $('#main').innerHTML=kidBar()+`<div class="hero"><div><h1>★ ${b} star${b===1?'':'s'}</h1><p>${esc(k.n)} can spend these on a reward</p></div></div>
+  <div class="card"><h2>Rewards</h2>${S.rewards.map(r=>`<div class="rw"><div class="g">${esc(r.n)}<div class="cost">★ ${r.c}</div></div><button class="btn sm ${b>=r.c?'':'line'}" data-r="${r.id}">${b>=r.c?'Get it!':'Need '+(r.c-b)+' more'}</button></div>`).join('')||'<div class="empty">Parents can add rewards in the Parents tab.</div>'}</div>
+  ${H.length?`<div class="card"><h2>Rewards used</h2>${H.map(h=>`<div class="hist">${esc(h.d)} · ${esc(h.n)} (★ ${h.c})</div>`).join('')}</div>`:''}<div class="brand">PartyClickStudio</div>`;bindKids();
+  document.querySelectorAll('[data-r]').forEach(x=>x.onclick=()=>{const r=S.rewards.find(y=>y.id===x.dataset.r);if(balance(k)<r.c)return toast('Keep going! Need '+(r.c-balance(k))+' more stars');
+    const go=()=>{S.spent.push({k:k.id,n:r.n,c:r.c,d:dk()});save();rewards();confetti();toast(k.n+' got: '+r.n)};S.pin?askPin(go):go()})}
+function askPin(ok){const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="card"><h2>Parent PIN</h2><input class="in" id="pin_in" type="password" inputmode="numeric" maxlength="6" style="text-align:center;font-size:22px;letter-spacing:6px"><button class="btn" id="pin_ok">OK</button><button class="btn line" id="pin_no">Cancel</button><div class="note" id="pin_m"></div></div>`;document.body.appendChild(m);$('#pin_in').focus();
+  const check=()=>{if($('#pin_in').value===S.pin){m.remove();ok()}else{$('#pin_m').textContent='Wrong PIN';$('#pin_in').value=''}};$('#pin_ok').onclick=check;$('#pin_in').onkeydown=e=>{if(e.key==='Enter')check()};$('#pin_no').onclick=()=>m.remove()}
+let ek=null,nd=[0,1,2,3,4,5,6];
+function setup(){const k=S.kids.length?kid():null;
+  $('#main').innerHTML=`<div class="card"><h2>Kids</h2>${S.kids.map(x=>`<div class="row"><span class="kid on" style="background:${x.c};padding:6px 14px;box-shadow:none">${esc(x.n)}</span><div class="g"></div><button class="x" data-dk="${x.id}" aria-label="Remove">×</button></div>`).join('')}
+  ${S.kids.length<6?`<div class="f2" style="margin-top:8px"><input class="in" id="k_n" maxlength="16" placeholder="Child's name"><button class="btn" id="k_add" style="margin:0">Add child</button></div><div class="cols" id="k_c">${COLORS.map((c,i)=>`<button data-col="${c}" class="${i===S.kids.length%6?'on':''}" style="background:${c}" aria-label="Colour"></button>`).join('')}</div>`:''}</div>
+  ${k?`${kidBar()}<div class="card"><h2>${esc(k.n)}'s chores</h2>${S.chores.filter(c=>c.k===k.id).map(c=>`<div class="row"><div class="g">${esc(c.n)} <span class="stars">${'★'.repeat(c.s)}</span><div class="note" style="margin:0">${c.days.length===7?'Every day':c.days.map(d=>DN[d]).join(', ')}</div></div><button class="x" data-dc="${c.id}">×</button></div>`).join('')||'<div class="empty">No chores yet.</div>'}
+  <span class="lab">New chore</span><input class="in" id="c_n" maxlength="40" placeholder="e.g. Make my bed">
+  <div class="f2" style="margin-top:8px"><select class="in" id="c_s"><option value="1">★ 1 star</option><option value="2">★★ 2 stars</option><option value="3">★★★ 3 stars</option></select><button class="btn line" id="c_all" style="margin:0">Every day</button></div>
+  <div class="days" id="c_d">${DN.map((d,i)=>`<button data-d="${i}" class="${nd.includes(i)?'on':''}">${d}</button>`).join('')}</div>
+  <button class="btn" id="c_add">Add chore</button><button class="btn line" id="c_copy">Copy these chores to all kids</button></div>`:''}
+  <div class="card"><h2>Rewards</h2>${S.rewards.map(r=>`<div class="row"><div class="g">${esc(r.n)} <span class="stars">★ ${r.c}</span></div><button class="x" data-dr="${r.id}">×</button></div>`).join('')}
+  <div class="f2" style="margin-top:8px"><input class="in" id="r_n" maxlength="40" placeholder="Reward"><input class="in" id="r_c" inputmode="numeric" placeholder="Stars it costs"></div><button class="btn" id="r_add">Add reward</button></div>
+  <div class="card"><h2>Parent PIN</h2><p class="note" style="margin-top:0">Optional. Asks for the PIN before opening this Parents tab and before a reward is used. Kids can still tick chores.</p><div class="f2"><input class="in" id="p_n" type="password" inputmode="numeric" maxlength="6" placeholder="4 to 6 digits"><button class="btn" id="p_set" style="margin:0">${S.pin?'Change PIN':'Set PIN'}</button></div>${S.pin?'<button class="btn line" id="p_off">Remove PIN</button>':''}</div>
+  <div class="card"><h2>Backup</h2><p class="note" style="margin-top:0">Your chart is saved on this device only. Save a backup file now and then, and use it to move to another phone or tablet.</p><button class="btn" id="x_exp">Save a backup file</button><label class="btn line" style="text-align:center">Load a backup file<input type="file" id="x_imp" accept=".json,application/json" hidden></label></div>
+  <div class="card"><h2>Use it like an app</h2><p class="note" style="margin-top:0">iPhone or iPad: tap Share, then Add to Home Screen. Android: tap the menu, then Add to Home screen or Install app. After the first visit it also opens without internet.</p></div>
+  <div class="card"><button class="btn line" id="x_reset" style="color:#d33;border-color:#d33;margin:0">Clear everything</button></div><div class="brand">PartyClickStudio</div>`;
+  let col=COLORS[S.kids.length%6];document.querySelectorAll('[data-col]').forEach(b=>b.onclick=()=>{col=b.dataset.col;document.querySelectorAll('[data-col]').forEach(x=>x.classList.toggle('on',x===b))});
+  const ka=$('#k_add');if(ka)ka.onclick=()=>{const n=$('#k_n').value.trim();if(!n)return toast('Type a name');const x={id:uid(),n,c:col};S.kids.push(x);cur=x.id;save();render();toast(n+' added')};
+  document.querySelectorAll('[data-dk]').forEach(b=>b.onclick=()=>{if(!b.dataset.s){b.dataset.s=1;b.textContent='Sure?';return}S.kids=S.kids.filter(x=>x.id!==b.dataset.dk);S.chores=S.chores.filter(c=>c.k!==b.dataset.dk);S.spent=S.spent.filter(s=>s.k!==b.dataset.dk);cur=null;save();render()});
+  bindKids();
+  if(k){document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const d=+b.dataset.d;nd=nd.includes(d)?nd.filter(x=>x!==d):nd.concat(d).sort();b.classList.toggle('on')});
+    $('#c_all').onclick=()=>{nd=[0,1,2,3,4,5,6];document.querySelectorAll('[data-d]').forEach(b=>b.classList.add('on'))};
+    $('#c_add').onclick=()=>{const n=$('#c_n').value.trim();if(!n)return toast('Type a chore');if(!nd.length)return toast('Pick at least one day');S.chores.push({id:uid(),k:k.id,n,s:+$('#c_s').value,days:nd.slice()});save();setup();toast('Chore added')};
+    $('#c_copy').onclick=()=>{let a=0;S.kids.filter(o=>o.id!==k.id).forEach(o=>S.chores.filter(c=>c.k===k.id).forEach(c=>{if(!S.chores.some(x=>x.k===o.id&&x.n===c.n)){S.chores.push({id:uid(),k:o.id,n:c.n,s:c.s,days:c.days.slice()});a++}}));save();setup();toast(a+' chores copied')};
+    document.querySelectorAll('[data-dc]').forEach(b=>b.onclick=()=>{S.chores=S.chores.filter(c=>c.id!==b.dataset.dc);save();setup()})}
+  document.querySelectorAll('[data-dr]').forEach(b=>b.onclick=()=>{S.rewards=S.rewards.filter(r=>r.id!==b.dataset.dr);save();setup()});
+  $('#r_add').onclick=()=>{const n=$('#r_n').value.trim(),c=parseInt($('#r_c').value,10);if(!n||!(c>0))return toast('Type a reward and its stars');S.rewards.push({id:uid(),n,c});save();setup();toast('Reward added')};
+  $('#p_set').onclick=()=>{const p=$('#p_n').value.trim();if(!/^\d{4,6}$/.test(p))return toast('Use 4 to 6 digits');S.pin=p;save();setup();toast('PIN saved')};
+  const po=$('#p_off');if(po)po.onclick=()=>{S.pin='';save();setup();toast('PIN removed')};
+  const dl=(name,text,type)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)};
+  $('#x_exp').onclick=()=>{dl('chore-chart-backup-'+dk()+'.json',JSON.stringify(S),'application/json');toast('Backup saved')};
+  $('#x_imp').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const v=JSON.parse(r.result);if(!Array.isArray(v.kids)||!Array.isArray(v.chores))throw 0;S=Object.assign(fresh(),v);cur=null;save();render();toast('Backup loaded')}catch(x){toast('This is not a chore chart backup')}};r.readAsText(f)};
+  $('#x_reset').onclick=()=>{const b=$('#x_reset');if(b.dataset.s){S=fresh();cur=null;save();tab='today';render();toast('Cleared')}else{b.dataset.s=1;b.textContent='Tap again to clear everything'}};
+}
+render();
+let lastDay=dk();setInterval(()=>{if(dk()!==lastDay){lastDay=dk();if(tab==='today')render()}},30000);
+
+</script>
+</body>
+</html>

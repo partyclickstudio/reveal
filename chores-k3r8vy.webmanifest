@@ -1,0 +1,1 @@
+{"name": "Chore Chart", "short_name": "Chores", "start_url": "chores-k3r8vy.html", "scope": "./", "display": "standalone", "background_color": "#f4f6ff", "theme_color": "#4f6bed", "icons": [{"src": "chores-icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}]}

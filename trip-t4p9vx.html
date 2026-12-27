@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Your Surprise Trip</title>
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e8f6f8;--ink:#123b4a;--ac:#ff7a59;--tk:#ffffff;--band:#1aa7b8}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%;background:var(--bg);color:var(--ink);font-family:Poppins,system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:520px;margin:0 auto;padding:22px 14px 40px;text-align:center}
+.hi{font-family:Caveat,cursive;font-size:40px;line-height:1.05;font-weight:600}
+.sub{font-size:12px;letter-spacing:3px;text-transform:uppercase;opacity:.7;margin-top:6px}
+.ticket{background:var(--tk);border-radius:20px;margin-top:18px;box-shadow:0 12px 30px rgba(0,0,0,.12);overflow:hidden;text-align:left;position:relative}
+.ticket .top{background:var(--band);color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;font-size:12px;letter-spacing:3px;text-transform:uppercase;font-weight:600}
+.ticket .top svg{width:26px;height:26px;fill:#fff}
+.ticket .mid{padding:16px}
+.lbl{font-size:10px;letter-spacing:2px;text-transform:uppercase;opacity:.6}
+.val{font-size:17px;font-weight:600;margin-top:2px;word-break:break-word}
+.codes{display:flex;align-items:center;justify-content:space-between;margin:4px 0 12px}
+.codes b{font-size:36px;font-weight:800;letter-spacing:1px}
+.codes .pl{flex:1;border-top:2px dashed rgba(0,0,0,.2);margin:0 12px;position:relative}
+.codes .pl svg{position:absolute;left:50%;top:-13px;margin-left:-12px;width:24px;height:24px;fill:var(--band)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.perf{border-top:2px dashed rgba(0,0,0,.15);margin:4px 0;position:relative}
+.perf:before,.perf:after{content:"";position:absolute;top:-12px;width:22px;height:22px;border-radius:50%;background:var(--bg)}
+.perf:before{left:-11px}.perf:after{right:-11px}
+.board{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;padding:14px 10px 16px;background:#1d1f24;border-radius:12px;margin:12px 0 4px}
+.fl{width:var(--cw,22px);height:calc(var(--cw,22px)*1.45);background:linear-gradient(#2c2f36 50%,#25282e 50%);color:#ffd257;font-weight:800;font-size:calc(var(--cw,22px)*.9);display:flex;align-items:center;justify-content:center;border-radius:4px;font-family:"Courier New",monospace;position:relative}
+.fl:after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:#111}
+.fl.sp{background:none}.fl.sp:after{display:none}
+.card{background:#fff;border-radius:20px;padding:18px;margin-top:14px;box-shadow:0 4px 14px rgba(0,0,0,.06)}
+.clue{font-family:Caveat,cursive;font-size:30px;line-height:1.25;margin:6px 0 4px;word-break:break-word}
+.btn{display:block;width:100%;border:0;border-radius:40px;padding:14px;background:var(--ac);color:#fff;font-weight:600;font-size:16px;margin-top:12px;cursor:pointer;text-decoration:none;text-align:center}
+.btn.line{background:none;border:2px solid var(--ac);color:var(--ac)}
+.in{width:100%;border:2px solid rgba(0,0,0,.1);border-radius:14px;padding:12px;background:#fff;font-size:16px}
+.row2{display:flex;gap:8px;margin-top:10px}.row2 .in{flex:1}.row2 .btn{width:auto;margin:0;padding:12px 18px}
+.msg{font-size:14px;min-height:20px;margin-top:8px}
+.dots{display:flex;justify-content:center;gap:6px;margin-top:8px}
+.dots i{width:9px;height:9px;border-radius:50%;background:rgba(0,0,0,.15)}.dots i.on{background:var(--ac)}
+.big{font-size:44px;font-weight:800;color:var(--ac);line-height:1}
+.note{font-family:Caveat,cursive;font-size:28px;margin-top:10px;white-space:pre-wrap;word-break:break-word}
+.shake{animation:sh .45s}@keyframes sh{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.plane{position:fixed;left:-120px;top:30%;width:110px;z-index:8;pointer-events:none;animation:fly 2.4s ease-in forwards}
+@keyframes fly{to{left:110%;top:12%;transform:rotate(-8deg)}}
+.n321{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font-size:150px;font-weight:800;color:var(--ac);z-index:7;pointer-events:none;background:rgba(255,255,255,.6)}
+canvas#cf{position:fixed;inset:0;pointer-events:none;z-index:9}
+.empty{padding:80px 20px;opacity:.7}
+.brand{font-size:10px;letter-spacing:3px;text-transform:uppercase;opacity:.45;margin-top:24px}
+.small{font-size:12px;opacity:.7;line-height:1.5;margin-top:6px}
+/* maker */
+.mk{text-align:left}.mk h1{font-family:Caveat,cursive;font-size:44px;text-align:center}
+.f{display:block;font-size:12px;margin-top:11px;opacity:.85}.f .in{margin-top:4px;font-size:16px;padding:11px}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.f2>*{min-width:0}
+.themes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:6px}
+.themes button{border:2px solid transparent;border-radius:14px;padding:10px 2px;font-size:13px;cursor:pointer;color:#fff;font-weight:600}
+.themes button.on{border-color:var(--ink)}
+.out{background:#fff;border-radius:18px;padding:16px;margin-top:16px}
+.warn{color:#b3261e;font-size:13px;margin-top:8px}
+</style>
+</head>
+<body>
+<canvas id="cf"></canvas>
+<div class="wrap" id="app"></div>
+<script>
+const MAKER=true;
+const K='partyclick-trip-2027';
+const TH={beach:['Beach','#e8f6f8','#123b4a','#ff7a59','#1aa7b8'],snow:['Snow','#eef3fa','#1d2f4f','#3d7be0','#5b7fb8'],city:['City','#f1f0ee','#1f1f2b','#e0b23c','#2c2c3c'],magic:['Magic','#f3eefc','#3a2668','#e05aa5','#7b55d6']};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function theme(t){const c=TH[t]||TH.beach,r=document.documentElement.style;['--bg','--ink','--ac','--band'].forEach((v,i)=>r.setProperty(v,c[[1,2,3,4][i]]))}
+const b64=u=>{let s='';u.forEach(x=>s+=String.fromCharCode(x));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const unb64=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';const b=atob(s);return Uint8Array.from(b,c=>c.charCodeAt(0))};
+const mix=u=>{const k=new TextEncoder().encode(K);return u.map((x,i)=>x^k[i%k.length]^(i*11&255))};
+async function pipe(u,S){const st=new Blob([u]).stream().pipeThrough(new S('deflate-raw'));return new Uint8Array(await new Response(st).arrayBuffer())}
+async function enc(o){const u=new TextEncoder().encode(JSON.stringify(o));if(window.CompressionStream){try{return 'z'+b64(mix(await pipe(u,CompressionStream)))}catch(e){}}return 'x'+b64(mix(u))}
+async function dec(h){try{const t=h[0];let u=mix(unb64(h.slice(1)));if(t==='z')u=await pipe(u,DecompressionStream);else if(t!=='x')return null;return JSON.parse(new TextDecoder().decode(u))}catch(e){return null}}
+const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
+const PLANE='<svg viewBox="0 0 24 24"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 00-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg>';
+function confetti(){const c=$('#cf'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;const cs=getComputedStyle(document.documentElement);const col=[cs.getPropertyValue('--ac'),cs.getPropertyValue('--band'),'#ffd257','#ffffff'];const P=Array.from({length:160},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height*.6,r:5+Math.random()*6,v:2+Math.random()*3.5,w:Math.random()*6,c:col[Math.random()*4|0]}));let n=0;
+  (function f(){x.clearRect(0,0,c.width,c.height);P.forEach(p=>{p.y+=p.v;p.w+=.1;x.fillStyle=p.c;x.save();x.translate(p.x+Math.sin(p.w)*12,p.y);x.rotate(p.w);x.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);x.restore()});if(++n<420)requestAnimationFrame(f);else x.clearRect(0,0,c.width,c.height)})()}
+const fmtD=s=>{if(!s)return'';const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'})};
+const daysTo=s=>{if(!s)return null;const [y,m,d]=s.split('-').map(Number);const t=new Date(y,m-1,d),n=new Date();n.setHours(0,0,0,0);return Math.round((t-n)/864e5)};
+const CH='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+function boardHTML(text,hidden){const t=hidden?'??????????':text.toUpperCase().slice(0,24);const cw=Math.max(12,Math.min(26,Math.floor((Math.min(innerWidth,520)-70)/Math.max(8,t.length))-3));
+  return `<div class="board" id="board" style="--cw:${cw}px">${[...t].map(ch=>ch===' '?'<div class="fl sp"></div>':`<div class="fl" data-c="${esc(ch)}">${hidden?'?':esc(ch)}</div>`).join('')}</div>`}
+function flip(done){const cells=[...document.querySelectorAll('#board .fl[data-c]')];let fin=0;cells.forEach((el,i)=>{let n=0;const stop=14+i*3;const tm=setInterval(()=>{if(++n>=stop){el.textContent=el.dataset.c;clearInterval(tm);if(++fin===cells.length&&done)done()}else el.textContent=CH[Math.random()*CH.length|0]},55)});if(!cells.length&&done)done()}
+/* ---------- viewer ---------- */
+let D,step=0,revealed=false;
+async function view(){const h=location.hash.slice(1);D=h?await dec(h):null;
+  if(!D||!D.dest){$('#app').innerHTML='<div class="empty"><div class="hi">Nothing here yet</div><p class="small">Open the trip link you were sent.</p></div><div class="brand">PartyClickStudio</div>';return}
+  theme(D.th);document.title='A surprise for '+(D.who||'you');draw()}
+function ticket(show){const dleft=daysTo(D.date);return`<div class="ticket"><div class="top"><span>Boarding pass</span>${PLANE}</div><div class="mid">
+  <div class="lbl">Passenger${/&| and /i.test(D.who||'')?'s':''}</div><div class="val">${esc(D.who||'You')}</div>
+  <div class="codes" style="margin-top:12px"><b>${esc((D.fc||'HOME').toUpperCase().slice(0,4))}</b><span class="pl">${PLANE}</span><b>${show?esc((D.tc||'???').toUpperCase().slice(0,4)):'???'}</b></div>
+  <div class="lbl">Destination</div>${boardHTML(D.dest,!show)}
+  <div class="grid" style="margin-top:10px"><div><div class="lbl">Departure</div><div class="val">${D.date?esc(fmtD(D.date)):'Soon!'}</div></div><div><div class="lbl">Return</div><div class="val">${D.ret?esc(fmtD(D.ret)):'—'}</div></div></div></div>
+  <div class="perf"></div><div class="mid" style="display:flex;justify-content:space-between;align-items:center"><div><div class="lbl">From</div><div class="val">${esc(D.from||'')}</div></div>${show&&dleft!==null&&dleft>0?`<div style="text-align:right"><div class="big">${dleft}</div><div class="lbl">days to go</div></div>`:''}</div></div>`}
+function draw(){const C=D.clues||[];
+  if(revealed){$('#app').innerHTML=`<div class="hi">${esc(D.who?'Pack your bags, '+D.who+'!':'Pack your bags!')}</div><div class="sub">You're going to</div>${ticket(true)}${D.note?`<div class="card"><div class="note">${esc(D.note)}</div></div>`:''}<div class="brand">PartyClickStudio</div>`;return}
+  $('#app').innerHTML=`<div class="hi">${esc(D.who?D.who+', you have a ticket!':'You have a ticket!')}</div><div class="sub">But where are you going?</div>${ticket(false)}
+   ${C.length?`<div class="card" id="cc"><div class="lbl">Clue ${step+1} of ${C.length}</div><div class="clue">${esc(C[step])}</div><div class="dots">${C.map((_,i)=>`<i class="${i<=step?'on':''}"></i>`).join('')}</div>${step<C.length-1?'<button class="btn line" id="nx">Next clue</button>':''}</div>`:''}
+   <div class="card" id="gc"><div class="lbl">Think you know?</div><div class="row2"><input class="in" id="gs" placeholder="Type your guess" autocomplete="off"><button class="btn" id="gb">Guess</button></div><div class="msg" id="gm"></div></div>
+   <button class="btn" id="rv">${C.length&&step<C.length-1?'Skip the clues and reveal':'Reveal my trip!'}</button><div class="brand">PartyClickStudio</div>`;
+  const nx=$('#nx');if(nx)nx.onclick=()=>{step++;draw()};
+  const guess=()=>{const g=norm($('#gs').value);if(!g)return;const ok=[D.dest,...(D.alt||'').split('/')].map(norm).filter(Boolean).some(a=>a===g||(g.length>=4&&a.includes(g)));
+    if(ok){$('#gm').textContent='Yes! You got it!';setTimeout(go,500)}else{$('#gm').textContent='Not quite. Try again!';const c=$('#gc');c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake')}};
+  $('#gb').onclick=guess;$('#gs').onkeydown=e=>{if(e.key==='Enter')guess()};$('#rv').onclick=go}
+function go(){const ov=document.createElement('div');ov.className='n321';document.body.appendChild(ov);let n=3;ov.textContent=n;
+  const t=setInterval(()=>{n--;if(n>0){ov.textContent=n;return}clearInterval(t);ov.remove();revealed=true;draw();
+    document.querySelectorAll('#board .fl[data-c]').forEach(el=>el.textContent='?');const pl=document.createElement('div');pl.className='plane';pl.innerHTML=PLANE.replace('<svg','<svg style="fill:var(--ac)"');document.body.appendChild(pl);setTimeout(()=>pl.remove(),2500);
+    flip(()=>confetti())},800)}
+/* ---------- maker ---------- */
+const MK='trip_maker_v1';
+function make(){let M;try{M=JSON.parse(localStorage.getItem(MK)||'null')}catch(e){}M=Object.assign({who:'',from:'',dest:'',alt:'',fc:'',tc:'',date:'',ret:'',note:'',clues:['','',''],th:'beach'},M||{});theme(M.th);
+  const save=()=>{try{localStorage.setItem(MK,JSON.stringify(M))}catch(e){}};
+  const render=()=>{$('#app').innerHTML=`<div class="mk"><h1>Surprise Trip Reveal</h1><p class="small" style="text-align:center">Make a boarding pass that hides where they are going until the big reveal.</p>
+  <label class="f">Who is travelling?<input class="in" id="who" maxlength="40" placeholder="e.g. Emma & Leo" value="${esc(M.who)}"></label>
+  <label class="f">Destination (the surprise)<input class="in" id="dest" maxlength="24" placeholder="e.g. Maui, Hawaii" value="${esc(M.dest)}"></label>
+  <label class="f">Other answers that count as a right guess (use /)<input class="in" id="alt" maxlength="80" placeholder="e.g. Maui/Hawaii" value="${esc(M.alt)}"></label>
+  <div class="f2"><label class="f">From code<input class="in" id="fc" maxlength="4" placeholder="e.g. NYC" value="${esc(M.fc)}"></label><label class="f">To code (shown after reveal)<input class="in" id="tc" maxlength="4" placeholder="e.g. OGG" value="${esc(M.tc)}"></label></div>
+  <div class="f2"><label class="f">Departure date<input class="in" type="date" id="date" value="${esc(M.date)}"></label><label class="f">Return date<input class="in" type="date" id="ret" value="${esc(M.ret)}"></label></div>
+  <label class="f">From (who is giving the trip)<input class="in" id="from" maxlength="40" placeholder="e.g. Mom & Dad" value="${esc(M.from)}"></label>
+  <div class="f" style="font-weight:600;font-size:14px;opacity:1;margin-top:18px">Clues (optional, up to 5)</div>
+  ${M.clues.map((c,i)=>`<label class="f">Clue ${i+1}<input class="in" data-cl="${i}" maxlength="90" placeholder="${['e.g. Pack your swimsuits!','e.g. It is an island','e.g. Say Aloha!','',''][i]||''}" value="${esc(c)}"></label>`).join('')}
+  ${M.clues.length<5?'<button class="btn line" id="addc">+ Add a clue</button>':''}
+  <label class="f">Message after the reveal<textarea class="in" id="note" rows="3" maxlength="200" placeholder="e.g. We leave in 3 weeks. Start packing!">${esc(M.note)}</textarea></label>
+  <label class="f">Style</label><div class="themes">${Object.entries(TH).map(([k,v])=>`<button data-th="${k}" class="${M.th===k?'on':''}" style="background:${v[4]}">${v[0]}</button>`).join('')}</div>
+  <button class="btn" id="mk">Make my trip link</button><div class="warn" id="pb"></div><div id="out"></div></div><div class="brand">PartyClickStudio</div>`;
+  ['who','dest','alt','fc','tc','date','ret','from','note'].forEach(k=>$('#'+k).oninput=e=>{M[k]=e.target.value;save()});
+  document.querySelectorAll('[data-cl]').forEach(i=>i.oninput=()=>{M.clues[+i.dataset.cl]=i.value;save()});
+  const a=$('#addc');if(a)a.onclick=()=>{M.clues.push('');save();render()};
+  document.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{M.th=b.dataset.th;theme(M.th);save();document.querySelectorAll('[data-th]').forEach(x=>x.classList.toggle('on',x===b))});
+  $('#mk').onclick=async()=>{const P=[];if(!M.dest.trim())P.push('Type the destination.');if(M.date&&M.ret&&M.ret<M.date)P.push('The return date is before the departure date.');$('#pb').innerHTML=P.join('<br>');if(P.length)return;
+    const o={who:M.who.trim(),from:M.from.trim(),dest:M.dest.trim(),alt:M.alt.trim(),fc:M.fc.trim(),tc:M.tc.trim(),date:M.date,ret:M.ret,note:M.note.trim(),clues:M.clues.map(c=>c.trim()).filter(Boolean),th:M.th};
+    const url=new URL('trip.html',location.href).href+'#'+await enc(o);
+    $('#out').innerHTML=`<div class="out"><b>Your trip link is ready!</b><p class="small">The destination stays hidden until they reveal it.</p><input class="in" id="lnk" readonly value="${esc(url)}" style="font-size:13px;margin-top:8px"><button class="btn" id="cp">Copy link</button><a class="btn line" href="${esc(url)}" target="_blank" rel="noopener">Preview the reveal</a><p class="small">Anyone with the link can open it. Changed something? Tap Make again for a new link.</p></div>`;
+    $('#cp').onclick=async()=>{try{await navigator.clipboard.writeText(url)}catch(e){$('#lnk').select();document.execCommand('copy')}$('#cp').textContent='Copied!'};$('#out').scrollIntoView({behavior:'smooth'})}};
+  render()}
+if(MAKER)make();else view();
+addEventListener('hashchange',()=>{if(!MAKER)location.reload()});
+</script>
+</body>
+</html>
