@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Puzzle Reveal</title>
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef2ec;--ink:#3f4a3c;--accent:#c9a26b;--c1:#f7f3ea;--c2:#9fb08f}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%;background:var(--bg);color:var(--ink);font-family:Poppins,system-ui,sans-serif}
+body{display:flex;justify-content:center;padding:18px 12px 40px;overflow-x:hidden}
+.card{width:100%;max-width:420px;background:#fffdf9;border-radius:28px;box-shadow:0 18px 50px rgba(0,0,0,.12);padding:28px 18px 24px;text-align:center}
+.small{font-size:12px;letter-spacing:4px;text-transform:uppercase;color:#8b927f}
+h1{font-family:"Great Vibes",cursive;font-weight:400;font-size:46px;line-height:1.15;margin:6px 0 2px;white-space:nowrap}
+.to{font-size:15px;margin-bottom:14px}
+.board{position:relative;width:100%;max-width:320px;aspect-ratio:1;margin:0 auto;border-radius:16px;overflow:hidden;box-shadow:0 0 0 5px #fff,0 0 0 7px var(--accent);user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.t{position:absolute;background-repeat:no-repeat;cursor:pointer;transition:left .25s,top .25s,box-shadow .2s;box-shadow:inset 0 0 0 1px rgba(255,255,255,.7)}
+.t.sel{box-shadow:inset 0 0 0 4px var(--accent);z-index:2}
+.board.done .t{box-shadow:none}
+.hint{font-size:13px;color:#8b927f;margin-top:14px;min-height:20px}
+.moves{font-size:12px;color:#8b927f}
+.after{opacity:0;transition:opacity 1s;margin-top:12px}
+.after.show{opacity:1}
+.after p{font-size:15px;line-height:1.6;white-space:pre-wrap}
+.peek,.again{margin-top:12px;background:none;border:1px solid var(--accent);color:var(--ink);border-radius:30px;padding:9px 20px;font:inherit;font-size:13px;cursor:pointer}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:9}
+.maker label{display:block;text-align:left;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#8b927f;margin:12px 0 5px}
+.maker input,.maker select,.maker textarea{width:100%;border:1px solid #dcd8cb;border-radius:12px;padding:11px 12px;font:inherit;font-size:16px;background:#fff;color:var(--ink)}
+.two{display:flex;gap:10px}.two>div{flex:1}
+.btn{display:block;width:100%;margin-top:18px;background:var(--ink);color:#fff;border:0;border-radius:30px;padding:14px;font:inherit;font-weight:600;font-size:15px}
+.btn.alt{background:var(--accent)}
+.out{margin-top:16px;display:none}
+.note{font-size:12px;color:#8b927f;margin-top:10px;line-height:1.5}
+.brand{margin-top:20px;font-size:10px;letter-spacing:3px;color:#c3c0b2;text-transform:uppercase}
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+<div class="card" id="app"></div>
+<script>
+const MAKER=true;
+const DEF={top:"Solve the puzzle",title:"A Little News",to:"For Grandma & Grandpa",line1:"Baby Carter",big:"We're Pregnant!",line2:"Arriving June 2027",msg:"You are going to be grandparents! We can't wait for you to meet our little one.",size:3,theme:"sage"};
+const TH={sage:['#eef2ec','#3f4a3c','#c9a26b','#f7f3ea','#9fb08f'],pink:['#f9ecee','#5b2a35','#c9a26b','#fdf4f5','#e8a5b5'],blue:['#eaf0f6','#22324a','#c9a26b','#f6f8fb','#8fb0d1'],neutral:['#f3eee6','#4a3f38','#b38a55','#fbf7f0','#d8c3a5']};
+function readData(){try{const h=location.hash.slice(1);if(!h)return null;return Object.assign({},DEF,JSON.parse(decodeURIComponent(escape(atob(h.replace(/-/g,'+').replace(/_/g,'/'))))))}catch(e){return null}}
+function enc(o){return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function esc(s){return String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function theme(t){const c=TH[t]||TH.sage,r=document.documentElement.style;['--bg','--ink','--accent','--c1','--c2'].forEach((k,i)=>r.setProperty(k,c[i]))}
+function fitText(c,txt,font,max,size){let s=size;do{c.font=font.replace('S',s+'px')}while(c.measureText(txt).width>max&&--s>10);return s}
+function cardImage(d,S){
+  const c=document.createElement('canvas'),r=2;c.width=S*r;c.height=S*r;const x=c.getContext('2d');x.scale(r,r);
+  const st=getComputedStyle(document.documentElement),c1=st.getPropertyValue('--c1').trim(),c2=st.getPropertyValue('--c2').trim(),ink=st.getPropertyValue('--ink').trim(),ac=st.getPropertyValue('--accent').trim();
+  x.fillStyle=c1;x.fillRect(0,0,S,S);
+  x.fillStyle=c2;x.globalAlpha=.35;[[0,0,90],[S,S,110],[S,0,60],[0,S,70]].forEach(p=>{x.beginPath();x.arc(p[0],p[1],p[2],0,7);x.fill()});x.globalAlpha=1;
+  x.strokeStyle=ac;x.lineWidth=2;x.strokeRect(14,14,S-28,S-28);
+  for(let i=0;i<7;i++){const a=i/7*Math.PI*2;x.fillStyle=i%2?ac:c2;x.beginPath();x.arc(S/2+Math.cos(a)*14,72+Math.sin(a)*14,5,0,7);x.fill()}
+  x.fillStyle=ac;x.beginPath();x.arc(S/2,72,6,0,7);x.fill();
+  x.textAlign='center';x.fillStyle=ink;
+  fitText(x,(d.line1||'').toUpperCase(),'600 S Poppins, sans-serif',S-60,15);x.fillText((d.line1||'').toUpperCase(),S/2,118);
+  fitText(x,d.big||'','S "Great Vibes", cursive',S-50,58);x.fillStyle=ac;x.fillText(d.big||'',S/2,S/2+30);
+  x.fillStyle=ink;fitText(x,d.line2||'','400 S Poppins, sans-serif',S-60,16);x.fillText(d.line2||'',S/2,S/2+80);
+  x.fillStyle=c2;for(let i=-2;i<=2;i++){x.beginPath();x.arc(S/2+i*16,S-52,3,0,7);x.fill()}
+  return c.toDataURL();
+}
+function showReveal(d,preview){
+  theme(d.theme);const N=Math.max(3,Math.min(5,+d.size||3));let S=320,T=S/N;
+  app.innerHTML=`<div class="small">${esc(d.top)}</div><h1>${esc(d.title)}</h1><div class="to">${esc(d.to)}</div>
+  <div class="board" id="board"></div><div class="hint" id="hint">Tap two pieces to swap them</div><div class="moves" id="mv">0 moves</div>
+  <button class="peek" id="peek">Peek at the picture</button>
+  <div class="after" id="after"><p>${esc(d.msg)}</p><button class="again" id="again">Play again</button></div>
+  ${preview?'<button class="btn alt" id="back">Back to editor</button>':''}<div class="brand">PartyClickStudio</div>`;
+  const h=app.querySelector('h1');let f=46;while(h.scrollWidth>h.clientWidth&&f>24){f-=2;h.style.fontSize=f+'px'}
+  const go=()=>{
+    const board=document.getElementById('board');S=Math.floor(board.clientWidth)||320;T=S/N;board.style.height=S+'px';
+    const img=cardImage(d,S);
+    let pos=[...Array(N*N).keys()];do{for(let i=pos.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pos[i],pos[j]]=[pos[j],pos[i]]}}while(pos.every((p,i)=>p===i));
+    const tiles=pos.map((p,slot)=>{const e=document.createElement('div');e.className='t';e.style.width=e.style.height=T+'px';e.style.backgroundImage=`url(${img})`;e.style.backgroundSize=S+'px '+S+'px';
+      e.style.backgroundPosition=`${-(p%N)*T}px ${-Math.floor(p/N)*T}px`;e.dataset.p=p;board.appendChild(e);return e});
+    const slots=tiles.map((_,i)=>i);const place=()=>tiles.forEach((e,i)=>{e.style.left=(slots[i]%N)*T+'px';e.style.top=Math.floor(slots[i]/N)*T+'px'});place();
+    let sel=null,moves=0,done=false;
+    tiles.forEach((e,i)=>e.onclick=()=>{if(done)return;if(sel===null){sel=i;e.classList.add('sel');return}
+      if(sel===i){e.classList.remove('sel');sel=null;return}
+      [slots[sel],slots[i]]=[slots[i],slots[sel]];tiles[sel].classList.remove('sel');sel=null;moves++;mv.textContent=moves+' moves';place();
+      if(tiles.every((t,k)=>+t.dataset.p===slots[k])){done=true;setTimeout(()=>{board.classList.add('done');hint.textContent='You solved it!';peek.style.display='none';after.classList.add('show');confetti()},300)}});
+    let pk=null;peek.onclick=()=>{if(pk){pk.remove();pk=null;peek.textContent='Peek at the picture';return}pk=document.createElement('div');pk.className='t';pk.style.cssText=`left:0;top:0;width:${S}px;height:${S}px;background-image:url(${img});background-size:${S}px;opacity:.95;z-index:5`;pk.onclick=()=>peek.onclick();board.appendChild(pk);peek.textContent='Hide the picture'};
+  };
+  (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(()=>document.fonts.load('40px "Great Vibes"').catch(()=>{})).then(go,go);
+  document.getElementById('again').onclick=()=>showReveal(d,preview);
+  if(preview)document.getElementById('back').onclick=()=>showMaker(d);
+}
+function confetti(){const cv=document.getElementById('confetti'),c=cv.getContext('2d');cv.width=innerWidth;cv.height=innerHeight;const st=getComputedStyle(document.documentElement);const cols=[st.getPropertyValue('--accent'),st.getPropertyValue('--c2'),'#ffffff','#f3c3cd'];
+  const ps=Array.from({length:160},()=>({x:Math.random()*cv.width,y:-20-Math.random()*cv.height*.5,w:6+Math.random()*6,h:8+Math.random()*8,vy:2+Math.random()*3,vx:-1+Math.random()*2,a:Math.random()*6,va:-.1+Math.random()*.2,col:cols[Math.floor(Math.random()*cols.length)]}));
+  let f=0;(function tick(){c.clearRect(0,0,cv.width,cv.height);ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.a+=p.va;c.save();c.translate(p.x,p.y);c.rotate(p.a);c.fillStyle=p.col;c.fillRect(-p.w/2,-p.h/2,p.w,p.h);c.restore()});if(++f<320)requestAnimationFrame(tick);else c.clearRect(0,0,cv.width,cv.height)})()}
+function showMaker(d){
+  d=d||Object.assign({},DEF);theme(d.theme);
+  const f=(id,l,v,ta)=>`<label>${l}</label>`+(ta?`<textarea id="${id}" rows="3">${esc(v)}</textarea>`:`<input id="${id}" value="${esc(v)}">`);
+  app.innerHTML=`<div class="maker"><div class="small">Puzzle reveal link maker</div><h1 style="font-size:44px">Create your link</h1>
+  <p class="note">Type your news, tap Preview, then copy your link and send it by text, WhatsApp or email.</p>
+  ${f('f_top','Small top line',d.top)}${f('f_title','Title',d.title)}${f('f_to','For',d.to)}
+  ${f('f_line1','Puzzle: small line',d.line1)}${f('f_big','Puzzle: big news',d.big)}${f('f_line2','Puzzle: date line',d.line2)}
+  ${f('f_msg','Message after it is solved',d.msg,1)}
+  <div class="two"><div><label>Pieces</label><select id="f_size"><option value="3">9 pieces (easy)</option><option value="4">16 pieces</option><option value="5">25 pieces (hard)</option></select></div>
+  <div><label>Colours</label><select id="f_theme"><option value="sage">Sage</option><option value="pink">Pink</option><option value="blue">Blue</option><option value="neutral">Neutral</option></select></div></div>
+  <button class="btn" id="prev">Preview</button><button class="btn alt" id="make">Create my link</button>
+  <div class="out" id="out"><label>Your link</label><input id="link" readonly><button class="btn" id="copy">Copy link</button>
+  <p class="note">Keep the link secret until the big moment.</p></div><div class="brand">PartyClickStudio</div></div>`;
+  const $=i=>document.getElementById(i);$('f_theme').value=d.theme;$('f_size').value=String(d.size);$('f_theme').onchange=()=>theme($('f_theme').value);
+  const get=()=>({top:$('f_top').value,title:$('f_title').value,to:$('f_to').value,line1:$('f_line1').value,big:$('f_big').value,line2:$('f_line2').value,msg:$('f_msg').value,size:+$('f_size').value,theme:$('f_theme').value});
+  $('prev').onclick=()=>{scrollTo(0,0);showReveal(get(),true)};
+  $('make').onclick=()=>{$('link').value=(MAKER?new URL('puzzle.html',location.href).href:location.href.split('#')[0])+'#'+enc(get());$('out').style.display='block'};
+  $('copy').onclick=()=>{const i=$('link');i.select();try{navigator.clipboard.writeText(i.value)}catch(e){document.execCommand('copy')}$('copy').textContent='Copied!'};
+}
+function showEmpty(){app.innerHTML='<div class="small">Puzzle reveal</div><h1>Nothing here yet</h1><p class="note">This link is empty. Please ask the sender for the full link.</p><div class="brand">PartyClickStudio</div>'}
+const data=readData();if(data)showReveal(data,false);else if(MAKER)showMaker();else showEmpty();
+</script>
+</body>
+</html>

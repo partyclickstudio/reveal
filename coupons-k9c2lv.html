@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Love Coupons</title>
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fbecee;--ink:#5b2433;--accent:#d9506d;--tk:#fff6f7;--line:#f1c6cf}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%;background:var(--bg);color:var(--ink);font-family:Poppins,system-ui,sans-serif}
+body{display:flex;justify-content:center;padding:18px 12px 40px;overflow-x:hidden}
+.card{width:100%;max-width:430px;background:#fffdfd;border-radius:28px;box-shadow:0 18px 50px rgba(91,36,51,.14);padding:30px 18px 24px;text-align:center}
+.small{font-size:12px;letter-spacing:4px;text-transform:uppercase;color:#b07c88}
+h1{font-family:"Great Vibes",cursive;font-weight:400;font-size:50px;line-height:1.15;margin:6px 0 2px;white-space:nowrap}
+.to{font-size:15px;margin-bottom:4px}
+.left{font-size:13px;color:#b07c88;margin-bottom:16px}
+.tk{position:relative;display:flex;background:var(--tk);border:1px solid var(--line);border-radius:16px;margin-bottom:12px;text-align:left;overflow:hidden;transition:opacity .4s}
+.tk:before,.tk:after{content:"";position:absolute;left:68%;width:18px;height:18px;border-radius:50%;background:#fffdfd;border:1px solid var(--line)}
+.tk:before{top:-10px}.tk:after{bottom:-10px}
+.tk .m{flex:1 1 68%;padding:14px 14px 14px 16px;border-right:2px dashed var(--line)}
+.tk .m b{display:block;font-size:16px;line-height:1.3}
+.tk .m span{display:block;font-size:12px;color:#9c7680;margin-top:4px;line-height:1.4}
+.tk .r{flex:0 0 32%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px}
+.tk .r i{font-style:normal;font-size:10px;letter-spacing:2px;color:#b07c88}
+.tk button{margin-top:4px;background:var(--accent);color:#fff;border:0;border-radius:20px;padding:9px 14px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.tk.used{opacity:.55}.tk.used button{background:#cbb5ba}
+.stamp{position:absolute;left:44%;top:50%;transform:translateY(-50%) rotate(-12deg);border:2px solid var(--accent);color:var(--accent);border-radius:8px;padding:2px 8px;font-size:12px;font-weight:600;letter-spacing:2px;display:none}
+.tk.used .stamp{display:block}
+.modal{position:fixed;inset:0;background:rgba(50,20,28,.5);display:none;align-items:center;justify-content:center;padding:20px;z-index:5}
+.modal.show{display:flex}
+.box{background:#fff;border-radius:24px;max-width:340px;width:100%;padding:26px 20px;text-align:center}
+.box h3{font-family:"Great Vibes",cursive;font-weight:400;font-size:40px;color:var(--accent)}
+.box p{font-size:15px;line-height:1.5;margin:8px 0 16px}
+.box a,.box button{display:block;width:100%;margin-top:8px;border-radius:30px;padding:12px;font:inherit;font-weight:600;font-size:15px;text-decoration:none;border:0;cursor:pointer}
+.wa{background:#25d366;color:#fff}.sm{background:var(--ink);color:#fff}.nx{background:none!important;color:#9c7680;border:1px solid var(--line)!important}
+.from{font-family:"Great Vibes",cursive;font-size:30px;margin-top:10px}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:9}
+.maker{text-align:left}.maker .small,.maker h1,.maker>.note{text-align:center}
+.maker label{display:block;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#b07c88;margin:12px 0 5px}
+.maker input,.maker select,.maker textarea{width:100%;border:1px solid #f0d5db;border-radius:12px;padding:11px 12px;font:inherit;font-size:16px;background:#fff;color:var(--ink)}
+.cp{border:1px dashed #efcbd3;border-radius:16px;padding:4px 12px 12px;margin-top:10px;position:relative}
+.rmv{position:absolute;right:10px;top:10px;background:none;border:0;color:#b07c88;font:inherit;font-size:12px;text-decoration:underline}
+.btn{display:block;width:100%;margin-top:18px;background:var(--ink);color:#fff;border:0;border-radius:30px;padding:14px;font:inherit;font-weight:600;font-size:15px}
+.btn.alt{background:var(--accent)}.btn.line{background:none;color:var(--ink);border:1px solid var(--accent)}
+.out{margin-top:16px;display:none}
+.note{font-size:12px;color:#b07c88;margin-top:10px;line-height:1.5}
+.brand{margin-top:20px;font-size:10px;letter-spacing:3px;color:#dcb9c1;text-transform:uppercase;text-align:center}
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+<div class="card" id="app"></div>
+<div class="modal" id="modal"><div class="box"><h3>Coupon used!</h3><p id="mp"></p><a class="wa" id="mwa" target="_blank" rel="noopener">Tell them on WhatsApp</a><a class="sm" id="msm">Tell them by text</a><button class="nx" id="mc">Close</button></div></div>
+<script>
+const MAKER=true;
+function hk(){let h=0;const s=location.hash;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return (h>>>0).toString(36)+s.length}
+const C=[["Breakfast in bed","Pancakes, coffee and no getting up early"],["Movie night","You pick the movie, I bring the snacks"],["One long hug","Any time, any place, as long as you want"],["Dinner date","At your favorite restaurant, my treat"],["A day off chores","I do all the dishes and laundry"],["Back massage","20 minutes, no questions asked"],["You win the argument","Use it wisely"],["Breakfast for dinner","Waffles at night, just because"]];
+const DEF={top:"Redeem anytime",title:"Love Coupons",to:"For Sophie",from:"Love, Daniel",phone:"",coupons:C,theme:"pink"};
+const TH={pink:['#fbecee','#5b2433','#d9506d','#fff6f7','#f1c6cf'],red:['#f7e4e2','#561a1f','#c0272d','#fff7f6','#efc4c0'],kraft:['#f2ebe1','#4b3a2c','#b07a45','#fbf6ee','#e3d1b8'],navy:['#e9edf2','#22324a','#b8975a','#f8f9fb','#d3dbe6']};
+function readData(){try{const h=location.hash.slice(1);if(!h)return null;return Object.assign({},DEF,JSON.parse(decodeURIComponent(escape(atob(h.replace(/-/g,'+').replace(/_/g,'/'))))))}catch(e){return null}}
+function enc(o){return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function esc(s){return String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function theme(t){const c=TH[t]||TH.pink,r=document.documentElement.style;['--bg','--ink','--accent','--tk','--line'].forEach((k,i)=>r.setProperty(k,c[i]))}
+function key(){return 'lc_'+hk()}
+function load(){try{return JSON.parse(localStorage.getItem(key())||'[]')}catch(e){return[]}}
+function save(a){try{localStorage.setItem(key(),JSON.stringify(a))}catch(e){}}
+function showReveal(d,preview){
+  theme(d.theme);const L=(d.coupons||[]).filter(c=>c[0]).slice(0,20);let used=preview?[]:load();
+  const draw=()=>{const left=L.length-used.length;
+  app.innerHTML=`<div class="small">${esc(d.top)}</div><h1>${esc(d.title)}</h1><div class="to">${esc(d.to)}</div><div class="left">${left} of ${L.length} coupons left</div>
+  ${L.map((c,i)=>`<div class="tk${used.includes(i)?' used':''}"><div class="m"><b>${esc(c[0])}</b><span>${esc(c[1])}</span></div><div class="r"><i>NO. ${String(i+1).padStart(2,'0')}</i><button data-i="${i}">${used.includes(i)?'Used':'Redeem'}</button></div><div class="stamp">USED</div></div>`).join('')}
+  <div class="from">${esc(d.from)}</div>${preview?'<button class="btn alt" id="back">Back to editor</button>':''}<div class="brand">PartyClickStudio</div>`;
+  const h=app.querySelector('h1');let f=50;while(h.scrollWidth>h.clientWidth&&f>26){f-=2;h.style.fontSize=f+'px'}
+  app.querySelectorAll('.tk button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(used.includes(i))return;used.push(i);if(!preview)save(used);
+    const txt=`I'm using my coupon: ${L[i][0]}!`;const ph=String(d.phone||'').replace(/[^0-9]/g,'');
+    mp.textContent=txt;mwa.href='https://wa.me/'+ph+'?text='+encodeURIComponent(txt);msm.href='sms:'+(d.phone?String(d.phone).replace(/[^0-9+]/g,''):'')+'?&body='+encodeURIComponent(txt);
+    modal.classList.add('show');confetti();draw()});
+  if(preview)document.getElementById('back').onclick=()=>showMaker(d)};
+  draw();
+}
+mc.onclick=()=>modal.classList.remove('show');
+function confetti(){const cv=document.getElementById('confetti'),c=cv.getContext('2d');cv.width=innerWidth;cv.height=innerHeight;const st=getComputedStyle(document.documentElement);const cols=[st.getPropertyValue('--accent'),st.getPropertyValue('--line'),'#ffffff'];
+  const ps=Array.from({length:80},()=>({x:Math.random()*cv.width,y:-20-Math.random()*cv.height*.4,s:10+Math.random()*12,vy:1.5+Math.random()*2.5,vx:-1+Math.random()*2,a:Math.random()*6,va:-.05+Math.random()*.1,col:cols[Math.floor(Math.random()*cols.length)]}));
+  let f=0;(function tick(){c.clearRect(0,0,cv.width,cv.height);ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.a+=p.va;c.save();c.translate(p.x,p.y);c.rotate(p.a);c.fillStyle=p.col;c.font=p.s+'px serif';c.fillText('♥',0,0);c.restore()});if(++f<260)requestAnimationFrame(tick);else c.clearRect(0,0,cv.width,cv.height)})()}
+function showMaker(d){
+  d=d||JSON.parse(JSON.stringify(DEF));theme(d.theme);
+  const f=(id,l,v,ph)=>`<label>${l}</label><input id="${id}" value="${esc(v)}" ${ph?`placeholder="${ph}"`:''}>`;
+  const row=(c,i)=>`<div class="cp"><button class="rmv" data-r="${i}">Remove</button><label>Coupon ${i+1}</label><input class="c0" value="${esc(c[0])}"><label>Small note</label><input class="c1" value="${esc(c[1])}"></div>`;
+  app.innerHTML=`<div class="maker"><div class="small">Love coupon link maker</div><h1 style="font-size:44px">Create your link</h1>
+  <p class="note">Write your coupons, tap Preview, then copy your link and send it by text, WhatsApp or email.</p>
+  ${f('f_top','Small top line',d.top)}${f('f_title','Title',d.title)}${f('f_to','To',d.to)}${f('f_from','From',d.from)}
+  ${f('f_phone','Your phone number for WhatsApp (optional, with country code)',d.phone,'e.g. 1 555 123 4567')}
+  <label>Colours</label><select id="f_theme"><option value="pink">Pink</option><option value="red">Red</option><option value="kraft">Kraft</option><option value="navy">Navy</option></select>
+  <div id="rows">${d.coupons.map(row).join('')}</div><button class="btn line" id="add">+ Add a coupon (up to 20)</button>
+  <button class="btn" id="prev">Preview</button><button class="btn alt" id="make">Create my link</button>
+  <div class="out" id="out"><label>Your link</label><input id="link" readonly><button class="btn" id="copy">Copy link</button>
+  <p class="note">When they redeem a coupon, a message to you opens on their phone. Used coupons are saved on their phone.</p></div><div class="brand">PartyClickStudio</div></div>`;
+  const $=i=>document.getElementById(i);$('f_theme').value=d.theme;$('f_theme').onchange=()=>theme($('f_theme').value);
+  const get=()=>({top:$('f_top').value,title:$('f_title').value,to:$('f_to').value,from:$('f_from').value,phone:$('f_phone').value,theme:$('f_theme').value,coupons:[...app.querySelectorAll('.cp')].map(x=>[x.querySelector('.c0').value,x.querySelector('.c1').value])});
+  app.querySelectorAll('.rmv').forEach(b=>b.onclick=()=>{const g=get();g.coupons.splice(+b.dataset.r,1);showMaker(g)});
+  $('add').onclick=()=>{const g=get();if(g.coupons.length<20)g.coupons.push(['','']);showMaker(g)};
+  $('prev').onclick=()=>{scrollTo(0,0);showReveal(get(),true)};
+  $('make').onclick=()=>{$('link').value=(MAKER?new URL('coupons.html',location.href).href:location.href.split('#')[0])+'#'+enc(get());$('out').style.display='block'};
+  $('copy').onclick=()=>{const i=$('link');i.select();try{navigator.clipboard.writeText(i.value)}catch(e){document.execCommand('copy')}$('copy').textContent='Copied!'};
+}
+function showEmpty(){app.innerHTML='<div class="small">Love coupons</div><h1>Nothing here yet</h1><p class="note">This link is empty. Please ask the sender for the full link.</p><div class="brand">PartyClickStudio</div>'}
+const data=readData();if(data)showReveal(data,false);else if(MAKER)showMaker();else showEmpty();
+</script>
+</body>
+</html>

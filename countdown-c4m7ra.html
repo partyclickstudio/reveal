@@ -50,6 +50,7 @@ h1{font-family:"Great Vibes",cursive;font-weight:400;font-size:52px;line-height:
 <div class="toast" id="toast"></div>
 <script>
 const MAKER=true;
+function hk(){let h=0;const s=location.hash;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return (h>>>0).toString(36)+s.length}
 const MSGS=["Let the countdown begin!","Hot cocoa and a movie tonight.","You make every day brighter.","Time to write your wish list.","Go look under your pillow.","Cookie baking day!","Let's build a blanket fort.","Pick tonight's dinner.","One hug, any time you want.","Dance party in the kitchen!","Make a snowflake together.","You are so loved.","Watch the lights tonight.","Read a story by the tree.","Pajama day!","Call someone you love.","Choose a board game.","Make a card for a friend.","Sing your favorite song.","Count the stars tonight.","Hide and seek challenge!","Open your eyes, it's almost here!","Two more sleeps!","It's tomorrow!","Today is the day!"];
 const DEF={top:"Counting down to",title:"Christmas",names:"For Lily & Max",start:"2027-12-01",days:24,msgs:MSGS.slice(0,24).join("\n"),theme:"christmas",open:false};
 const TH={christmas:['#9c2f35','#2f5a45','#f4efe7'],blush:['#d98fa3','#b9a3c9','#f7eef0'],baby:['#7fa7c9','#a9c7a0','#eef3f6'],gold:['#3b3a36','#c9a26b','#f2ede4']};
@@ -59,7 +60,7 @@ function esc(s){return String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt
 function theme(t){const c=TH[t]||TH.christmas,r=document.documentElement.style;r.setProperty('--door',c[0]);r.setProperty('--door2',c[1]);r.setProperty('--bg',c[2])}
 function dayDate(d,i){const p=(d.start||'').split('-');return new Date(+p[0],+p[1]-1,+p[2]+i)}
 function today(){const n=new Date();n.setHours(0,0,0,0);return n}
-function key(){return 'cd_'+location.hash.slice(1,40)}
+function key(){return 'cd_'+hk()}
 function loadOpened(){try{return JSON.parse(localStorage.getItem(key())||'[]')}catch(e){return[]}}
 function saveOpened(a){try{localStorage.setItem(key(),JSON.stringify(a))}catch(e){}}
 function toast(t){const e=document.getElementById('toast');e.textContent=t;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),2200)}

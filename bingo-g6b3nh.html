@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Baby Shower Bingo</title>
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef3ef;--ink:#3b4a42;--accent:#8fb39b;--hl:#f2c46d;--soft:#dbe7de}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%;background:var(--bg);color:var(--ink);font-family:Poppins,system-ui,sans-serif}
+body{display:flex;justify-content:center;padding:16px 10px 40px;overflow-x:hidden}
+.card{width:100%;max-width:440px;background:#fffefb;border-radius:28px;box-shadow:0 18px 50px rgba(0,0,0,.1);padding:26px 14px 22px;text-align:center}
+.small{font-size:12px;letter-spacing:4px;text-transform:uppercase;color:#88968c}
+h1{font-family:"Great Vibes",cursive;font-weight:400;font-size:48px;line-height:1.15;margin:6px 0 2px;white-space:nowrap}
+.sub{font-size:14px;margin-bottom:12px}
+.name{width:100%;border:1px solid var(--soft);border-radius:14px;padding:14px;font:inherit;font-size:17px;text-align:center;color:var(--ink)}
+.go{display:block;width:100%;margin-top:12px;background:var(--accent);color:#fff;border:0;border-radius:30px;padding:15px;font:inherit;font-weight:600;font-size:16px;cursor:pointer}
+.go.alt{background:var(--ink)}
+.head{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-bottom:5px}
+.head b{font-weight:800;font-size:22px;color:var(--accent)}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.sq{aspect-ratio:1;border:1px solid var(--soft);background:#fff;border-radius:10px;font:inherit;font-size:10.5px;line-height:1.15;color:var(--ink);padding:3px;display:flex;align-items:center;justify-content:center;cursor:pointer;word-break:break-word;position:relative;overflow:hidden}
+.sq.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.sq.on:after{content:"";position:absolute;width:70%;height:70%;border:3px solid rgba(255,255,255,.55);border-radius:50%}
+.sq.free{background:var(--hl);color:var(--ink);font-weight:600;font-size:12px}
+.sq.win{box-shadow:0 0 0 3px var(--hl) inset}
+.who{font-size:13px;color:#88968c;margin:4px 0 10px}
+.bingo{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(40,50,44,.55);z-index:6}
+.bingo.show{display:flex}
+.bingo div{background:#fff;border-radius:24px;padding:26px 30px;text-align:center;animation:pop .5s}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+.bingo h2{font-size:56px;font-weight:800;color:var(--accent);letter-spacing:3px}
+.bingo p{font-size:15px;margin:6px 0 14px}
+.bingo button{background:var(--ink);color:#fff;border:0;border-radius:30px;padding:11px 24px;font:inherit}
+.call{font-size:13px;color:#88968c;margin-top:14px}
+.big{font-size:34px;font-weight:800;line-height:1.2;margin:18px 0;min-height:90px;display:flex;align-items:center;justify-content:center;padding:10px;border-radius:20px;background:var(--soft)}
+.called{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:14px}
+.called span{background:var(--soft);border-radius:14px;padding:4px 10px;font-size:12px}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:9}
+.maker{text-align:left}.maker .small,.maker h1,.maker>.note{text-align:center}
+.maker label{display:block;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#88968c;margin:12px 0 5px}
+.maker input,.maker select,.maker textarea{width:100%;border:1px solid #d5e0d8;border-radius:12px;padding:11px 12px;font:inherit;font-size:16px;background:#fff;color:var(--ink)}
+.btn{display:block;width:100%;margin-top:16px;background:var(--ink);color:#fff;border:0;border-radius:30px;padding:14px;font:inherit;font-weight:600;font-size:15px}
+.btn.alt{background:var(--accent)}
+.out{margin-top:16px;display:none}
+.note{font-size:12px;color:#88968c;margin-top:10px;line-height:1.5}
+.brand{margin-top:18px;font-size:10px;letter-spacing:3px;color:#bccabf;text-transform:uppercase;text-align:center}
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+<div class="card" id="app"></div>
+<div class="bingo" id="bg"><div><h2>BINGO!</h2><p id="bgp"></p><button id="bgc">Keep playing</button></div></div>
+<script>
+const MAKER=true;
+function hk(){let h=0;const s=location.hash;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return (h>>>0).toString(36)+s.length}
+const W=["Bottle","Diaper","Pacifier","Onesie","Crib","Stroller","Blanket","Bib","Rattle","Teddy bear","Car seat","Lullaby","Wipes","Booties","Baby monitor","High chair","Bath tub","Teether","Mittens","Swaddle","Nursery","Burp cloth","Baby book","Socks","Rocking chair","Night light","Bouncer","Baby lotion","Hat","Formula"];
+const DEF={top:"Baby shower game",title:"Baby Bingo",sub:"Celebrating Baby Carter",words:W.join("\n"),theme:"sage",host:false};
+const TH={sage:['#eef3ef','#3b4a42','#8fb39b','#f2c46d','#dbe7de'],pink:['#fbeef1','#5b2a35','#e3a1b4','#f2c46d','#f6dde3'],blue:['#ecf2f8','#22324a','#7fa7c9','#f2c46d','#dbe6f1'],neutral:['#f4efe7','#4a3f38','#c9a26b','#e9d6b8','#ece3d6']};
+function readData(){try{const h=location.hash.slice(1);if(!h)return null;return Object.assign({},DEF,JSON.parse(decodeURIComponent(escape(atob(h.replace(/-/g,'+').replace(/_/g,'/'))))))}catch(e){return null}}
+function enc(o){return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function esc(s){return String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function theme(t){const c=TH[t]||TH.sage,r=document.documentElement.style;['--bg','--ink','--accent','--hl','--soft'].forEach((k,i)=>r.setProperty(k,c[i]))}
+const words=d=>[...new Set(String(d.words||'').split('\n').map(s=>s.trim()).filter(Boolean))];
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const LINES=(()=>{const L=[];for(let i=0;i<5;i++){L.push([0,1,2,3,4].map(j=>i*5+j));L.push([0,1,2,3,4].map(j=>j*5+i))}L.push([0,6,12,18,24]);L.push([4,8,12,16,20]);return L})();
+function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
+function fit(){const h=app.querySelector('h1');if(!h)return;let f=48;while(h.scrollWidth>h.clientWidth&&f>24){f-=2;h.style.fontSize=f+'px'}}
+function showReveal(d,preview){theme(d.theme);if(d.host)return host(d,preview);player(d,preview)}
+function player(d,preview){
+  const ws=words(d),K='bg_'+hk();let st=preview?null:store(K);
+  const start=nm=>{st={nm,cells:shuffle(ws).slice(0,24),on:[12]};st.cells.splice(12,0,'FREE');if(!preview)store(K,st);board()};
+  if(st&&st.cells)return board();
+  app.innerHTML=`<div class="small">${esc(d.top)}</div><h1>${esc(d.title)}</h1><div class="sub">${esc(d.sub)}</div>
+  <input class="name" id="nm" placeholder="Type your name"><button class="go" id="go">Get my bingo card</button>
+  <p class="note">Every guest gets a different card. Tap the words the host calls out.</p>
+  ${preview?'<button class="btn" id="back">Back to editor</button>':''}<div class="brand">PartyClickStudio</div>`;fit();
+  document.getElementById('go').onclick=()=>start(document.getElementById('nm').value.trim());
+  if(preview)document.getElementById('back').onclick=()=>showMaker(d);
+  function board(){
+    app.innerHTML=`<div class="small">${esc(d.top)}</div><h1>${esc(d.title)}</h1><div class="who">${st.nm?esc(st.nm)+"'s card":'Your card'}</div>
+    <div class="head">${'BINGO'.split('').map(c=>`<b>${c}</b>`).join('')}</div>
+    <div class="grid">${st.cells.map((w,i)=>`<button class="sq${i===12?' free':''}${st.on.includes(i)?' on':''}" data-i="${i}">${esc(w)}</button>`).join('')}</div>
+    <p class="note">Tap a word when it is called. Get 5 in a row to win.</p><button class="go alt" id="nw">New card</button>
+    ${preview?'<button class="btn" id="back">Back to editor</button>':''}<div class="brand">PartyClickStudio</div>`;fit();
+    let shown=false;const chk=()=>{const w=LINES.filter(l=>l.every(i=>st.on.includes(i)));app.querySelectorAll('.sq').forEach(e=>e.classList.toggle('win',w.some(l=>l.includes(+e.dataset.i))));if(!w.length)shown=false;
+      if(w.length&&!shown){shown=true;bgp.textContent=(st.nm?st.nm+', you':'You')+' got bingo! Show your card to the host.';bg.classList.add('show');confetti()}};
+    app.querySelectorAll('.sq').forEach(e=>e.onclick=()=>{const i=+e.dataset.i;if(i===12)return;st.on=st.on.includes(i)?st.on.filter(x=>x!==i):st.on.concat(i);e.classList.toggle('on');if(!preview)store(K,st);chk()});
+    shown=LINES.some(l=>l.every(i=>st.on.includes(i)));chk();
+    document.getElementById('nw').onclick=()=>{try{localStorage.removeItem(K)}catch(e){}st=null;player(d,preview)};
+    if(preview)document.getElementById('back').onclick=()=>showMaker(d);
+  }
+}
+bgc.onclick=()=>bg.classList.remove('show');
+function host(d,preview){
+  const ws=words(d),K='bh_'+hk();let st=(preview?null:store(K))||{order:shuffle(ws),n:0};
+  const draw=()=>{const cur=st.n?st.order[st.n-1]:'';
+    app.innerHTML=`<div class="small">Host screen</div><h1>${esc(d.title)}</h1><div class="sub">${esc(d.sub)}</div>
+    <div class="big" id="big">${st.n?esc(cur):'Tap Call next word to start'}</div>
+    <button class="go" id="nx" ${st.n>=st.order.length?'disabled':''}>${st.n>=st.order.length?'All words called':'Call next word'}</button>
+    <div class="call">${st.n} of ${st.order.length} words called</div><div class="called">${st.order.slice(0,st.n).reverse().map(w=>`<span>${esc(w)}</span>`).join('')}</div>
+    <button class="go alt" id="rs">Start a new game</button>${preview?'<button class="btn" id="back">Back to editor</button>':''}<div class="brand">PartyClickStudio</div>`;fit();
+    document.getElementById('nx').onclick=()=>{if(st.n<st.order.length){st.n++;if(!preview)store(K,st);draw()}};
+    document.getElementById('rs').onclick=()=>{st={order:shuffle(ws),n:0};if(!preview)store(K,st);draw()};
+    if(preview)document.getElementById('back').onclick=()=>showMaker(d)};
+  draw();
+}
+function confetti(){const cv=document.getElementById('confetti'),c=cv.getContext('2d');cv.width=innerWidth;cv.height=innerHeight;const s=getComputedStyle(document.documentElement);const cols=[s.getPropertyValue('--accent'),s.getPropertyValue('--hl'),'#ffffff','#f3b6c4'];
+  const ps=Array.from({length:160},()=>({x:Math.random()*cv.width,y:-20-Math.random()*cv.height*.5,w:6+Math.random()*6,h:8+Math.random()*8,vy:2+Math.random()*3,vx:-1+Math.random()*2,a:Math.random()*6,va:-.1+Math.random()*.2,col:cols[Math.floor(Math.random()*cols.length)]}));
+  let f=0;(function tick(){c.clearRect(0,0,cv.width,cv.height);ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.a+=p.va;c.save();c.translate(p.x,p.y);c.rotate(p.a);c.fillStyle=p.col;c.fillRect(-p.w/2,-p.h/2,p.w,p.h);c.restore()});if(++f<320)requestAnimationFrame(tick);else c.clearRect(0,0,cv.width,cv.height)})()}
+function showMaker(d){
+  d=d||Object.assign({},DEF);d=Object.assign({},d,{host:false});theme(d.theme);
+  const f=(id,l,v)=>`<label>${l}</label><input id="${id}" value="${esc(v)}">`;
+  app.innerHTML=`<div class="maker"><div class="small">Bingo link maker</div><h1 style="font-size:44px">Create your links</h1>
+  <p class="note">Write at least 24 words, tap Preview, then create two links: one for the guests and one for you, the host.</p>
+  ${f('f_top','Small top line',d.top)}${f('f_title','Title',d.title)}${f('f_sub','Line under the title',d.sub)}
+  <label>Bingo words (one on each line, at least 24)</label><textarea id="f_words" rows="10">${esc(d.words)}</textarea><p class="note" id="cnt"></p>
+  <label>Colours</label><select id="f_theme"><option value="sage">Sage</option><option value="pink">Pink</option><option value="blue">Blue</option><option value="neutral">Neutral</option></select>
+  <button class="btn" id="prev">Preview guest card</button><button class="btn" id="prevh">Preview host screen</button><button class="btn alt" id="make">Create my links</button>
+  <div class="out" id="out"><label>Guest link (share with everyone)</label><input id="link" readonly><button class="btn" id="copy">Copy guest link</button>
+  <label>Host link (keep for yourself)</label><input id="hlink" readonly><button class="btn" id="hcopy">Copy host link</button>
+  <p class="note">Tip: show the guest link as a QR code at the party.</p></div><div class="brand">PartyClickStudio</div></div>`;
+  const $=i=>document.getElementById(i);$('f_theme').value=d.theme;$('f_theme').onchange=()=>theme($('f_theme').value);
+  const get=()=>({top:$('f_top').value,title:$('f_title').value,sub:$('f_sub').value,words:$('f_words').value,theme:$('f_theme').value,host:false});
+  const cnt=()=>{const n=words(get()).length;$('cnt').textContent=n+' different words'+(n<24?' - please add '+(24-n)+' more':'')};cnt();$('f_words').oninput=cnt;
+  const ok=()=>{if(words(get()).length<24){$('cnt').textContent='Please add at least 24 different words.';return false}return true};
+  $('prev').onclick=()=>{if(!ok())return;scrollTo(0,0);showReveal(get(),true)};
+  $('prevh').onclick=()=>{if(!ok())return;scrollTo(0,0);showReveal(Object.assign(get(),{host:true}),true)};
+  const base=()=>(MAKER?new URL('bingo.html',location.href).href:location.href.split('#')[0]);
+  $('make').onclick=()=>{if(!ok())return;$('link').value=base()+'#'+enc(get());$('hlink').value=base()+'#'+enc(Object.assign(get(),{host:true}));$('out').style.display='block'};
+  const cp=(i,b)=>{const e=$(i);e.select();try{navigator.clipboard.writeText(e.value)}catch(x){document.execCommand('copy')}$(b).textContent='Copied!'};
+  $('copy').onclick=()=>cp('link','copy');$('hcopy').onclick=()=>cp('hlink','hcopy');
+}
+function showEmpty(){app.innerHTML='<div class="small">Bingo</div><h1>Nothing here yet</h1><p class="note">This link is empty. Please ask the host for the full link.</p><div class="brand">PartyClickStudio</div>'}
+const data=readData();if(data)showReveal(data,false);else if(MAKER)showMaker();else showEmpty();
+</script>
+</body>
+</html>
