@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#5f6f58">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Wedding Planner">
+<title>Wedding Planner</title>
+<link rel="apple-touch-icon" href="planner-icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f1ea;--ink:#38402f;--accent:#5f6f58;--gold:#c9a26b;--soft:#e4e8dc;--card:#fffdf8;--line:#e3dfd3;--bad:#c0574f}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%;background:var(--bg);color:var(--ink);font-family:Poppins,system-ui,sans-serif;font-size:15px}
+body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+button,input,select,textarea{font:inherit;color:inherit}
+.top{background:var(--accent);color:#fff;padding:calc(18px + env(safe-area-inset-top)) 18px 18px;text-align:center}
+.top small{display:block;font-size:11px;letter-spacing:4px;text-transform:uppercase;opacity:.85}
+.top h1{font-family:"Great Vibes",cursive;font-weight:400;font-size:40px;line-height:1.15}
+.demo{background:var(--gold);color:#fff;font-size:12px;text-align:center;padding:6px 10px}
+main{max-width:560px;margin:0 auto;padding:14px 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:12px}
+h2{font-size:18px;font-weight:600;margin-bottom:10px}
+h3{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#8a907e;margin:14px 0 8px;font-weight:600}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}
+.stat b{display:block;font-size:26px;font-weight:600;line-height:1.15}
+.stat span{font-size:12px;color:#8a907e}
+.bar{height:8px;background:var(--soft);border-radius:4px;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:4px}
+.bar.over i{background:var(--bad)}
+.big{font-size:54px;font-weight:600;line-height:1;color:var(--accent)}
+.row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .grow{flex:1;min-width:0}
+.row .t{font-size:15px;line-height:1.35;word-break:break-word}
+.row .s{font-size:12px;color:#8a907e}
+.chk{width:26px;height:26px;border-radius:8px;border:2px solid var(--accent);background:#fff;flex:none;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.chk.on{background:var(--accent);color:#fff}
+.done .t{text-decoration:line-through;opacity:.55}
+.x{background:none;border:0;color:#b5ad9c;font-size:20px;line-height:1;padding:4px 6px;cursor:pointer}
+.pill{display:inline-block;font-size:11px;border-radius:12px;padding:2px 9px;background:var(--soft)}
+.pill.yes{background:#dbead2;color:#35562a}.pill.no{background:#f3d9d6;color:#8a3029}.pill.wait{background:#efe8d6;color:#7a6330}
+input.in,select.in,textarea.in{width:100%;border:1px solid var(--line);border-radius:12px;padding:11px 12px;background:#fff;font-size:16px}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.f2>*{min-width:0}
+.btn{display:inline-block;border:0;border-radius:30px;padding:12px 18px;background:var(--accent);color:#fff;font-weight:600;cursor:pointer}
+.btn.line{background:none;color:var(--accent);border:1px solid var(--accent)}
+.btn.full{display:block;width:100%;margin-top:10px}
+.btn.sm{padding:7px 12px;font-size:13px}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.seg button{border:1px solid var(--line);background:#fff;border-radius:20px;padding:6px 12px;font-size:13px;cursor:pointer}
+.seg button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.money{font-variant-numeric:tabular-nums;white-space:nowrap}
+.tables{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.tbl{background:#fff;border:2px solid var(--line);border-radius:18px;padding:10px;min-height:120px;cursor:pointer}
+.tbl.full{border-color:var(--gold)}.tbl.over{border-color:var(--bad)}
+.tbl.target{border-color:var(--accent);box-shadow:0 0 0 3px var(--soft)}
+.tbl h4{font-size:14px;display:flex;justify-content:space-between;gap:6px}
+.tbl h4 span{font-weight:400;font-size:12px;color:#8a907e}
+.chip{display:inline-flex;align-items:center;gap:4px;background:var(--soft);border-radius:14px;padding:4px 9px;font-size:12px;margin:4px 4px 0 0;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:none}
+.chip.sel{background:var(--accent);color:#fff}
+.pool{min-height:44px;border:1px dashed var(--line);border-radius:14px;padding:6px}
+a{color:var(--accent)}
+.empty{font-size:13px;color:#8a907e;padding:6px 0}
+nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:5}
+nav button{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;color:#8a907e;padding:4px 2px;min-width:44px;cursor:pointer}
+nav button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8}
+nav button.on{color:var(--accent);font-weight:600}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:20px;padding:9px 16px;font-size:13px;opacity:0;transition:opacity .3s;z-index:9;pointer-events:none}
+.toast.show{opacity:1}
+.note{font-size:12px;color:#8a907e;line-height:1.5;margin-top:8px}
+.brand{text-align:center;font-size:10px;letter-spacing:3px;color:#b5ad9c;text-transform:uppercase;margin:16px 0 4px}
+.chart .r{display:grid;grid-template-columns:110px 1fr 70px;gap:8px;align-items:center;font-size:12px;margin:6px 0}
+.chart .r div:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sum{display:flex;justify-content:space-between;font-size:14px;padding:4px 0}
+</style>
+</head>
+<body>
+<div class="top" id="top"></div>
+<div class="demo" id="demobar" style="display:none">Demo with sample data. Buy the planner to keep your own wedding plan.</div>
+<main id="main"></main>
+<nav id="nav"></nav>
+<div class="toast" id="toast"></div>
+<script>
+const DEMO=true;
+const KEY=DEMO?'wplanner_demo_v1':'wplanner_v1';
+const THEMES={sage:['#f3f1ea','#38402f','#5f6f58','#e4e8dc'],blush:['#f8eeee','#4d3236','#b97c86','#f3dfe2'],navy:['#eef1f5','#22324a','#2f4a6e','#dde4ee'],black:['#f2efea','#1f1f1f','#2b2b2b','#e6e1d8']};
+const CUR={USD:'$',GBP:'£',EUR:'€',CAD:'$',AUD:'$',PKR:'Rs '};
+const TL=["12+ months before","9 to 12 months","6 to 9 months","4 to 6 months","2 to 3 months","1 month before","Wedding week","After the wedding"];
+const TASKS=[[0,"Set your wedding budget"],[0,"Choose a wedding date"],[0,"Draft the guest list"],[0,"Book the ceremony venue"],[0,"Book the reception venue"],[0,"Hire a wedding planner (optional)"],[0,"Choose your wedding party"],
+[1,"Book the photographer"],[1,"Book the videographer"],[1,"Book the caterer"],[1,"Book the band or DJ"],[1,"Book the officiant"],[1,"Start shopping for the wedding dress"],[1,"Set up a wedding website"],[1,"Send save the dates"],
+[2,"Order the wedding dress"],[2,"Book the florist"],[2,"Book hair and makeup"],[2,"Register for gifts"],[2,"Plan the honeymoon"],[2,"Reserve hotel rooms for guests"],[2,"Choose bridesmaid dresses"],
+[3,"Order the wedding cake"],[3,"Book transportation"],[3,"Order invitations"],[3,"Choose suits or tuxedos"],[3,"Plan the rehearsal dinner"],[3,"Buy wedding rings"],
+[4,"Send the invitations"],[4,"Book dress fittings"],[4,"Plan the menu tasting"],[4,"Choose the music list"],[4,"Write your vows"],[4,"Buy gifts for the wedding party"],[4,"Order favors"],
+[5,"Apply for the marriage license"],[5,"Make the seating chart"],[5,"Confirm all vendors"],[5,"Give the final guest count to the caterer"],[5,"Final dress fitting"],[5,"Make a day-of timeline"],[5,"Break in your wedding shoes"],
+[6,"Pack for the honeymoon"],[6,"Pay final vendor balances"],[6,"Prepare tip envelopes"],[6,"Rehearsal and rehearsal dinner"],[6,"Give rings to the best man"],[6,"Relax and get some sleep"],
+[7,"Send thank you cards"],[7,"Return rentals"],[7,"Preserve the dress and bouquet"],[7,"Change your name (if you want)"],[7,"Review your vendors"]];
+const CATS=[["Venue",30],["Catering",25],["Photo & video",12],["Attire & beauty",8],["Flowers & decor",8],["Music",5],["Stationery",2],["Rings",4],["Other",6]];
+const uid=()=>Math.random().toString(36).slice(2,9);
+function fresh(){return{names:"",date:"",total:20000,cur:"USD",theme:"sage",
+  tasks:TASKS.map(t=>({id:uid(),p:t[0],t:t[1],d:false})),
+  budget:CATS.map(c=>({id:uid(),cat:c[0],item:c[0],est:0,act:0,paid:false})),
+  guests:[],tables:[{id:uid(),n:"Table 1",s:8},{id:uid(),n:"Table 2",s:8},{id:uid(),n:"Table 3",s:8}],vendors:[]}}
+function demoData(){const d=fresh();d.names="Emma & James";const t=new Date();t.setDate(t.getDate()+186);d.date=t.toISOString().slice(0,10);d.total=25000;
+  d.tasks.forEach((x,i)=>{if(i<16)x.d=true});
+  const est=[7500,6200,3000,2000,1900,1200,500,1100,600],act=[7500,0,2800,1650,0,1200,450,0,0];d.budget.forEach((b,i)=>{b.est=est[i];b.act=act[i];b.paid=act[i]>0&&i!==2});
+  const G=[["Olivia Brown","Bride","Family","yes","Chicken"],["Liam Brown","Bride","Family","yes","Beef"],["Sophia Miller","Bride","Friends","yes","Vegetarian"],["Noah Davis","Groom","Family","yes","Beef"],["Ava Wilson","Groom","Family","wait",""],["Mason Taylor","Groom","Friends","yes","Chicken"],["Isabella Moore","Bride","Friends","no",""],["Lucas Anderson","Groom","Work","yes","Fish"],["Mia Thomas","Bride","Work","wait",""],["Ethan Jackson","Groom","Friends","yes","Chicken"],["Amelia White","Bride","Family","yes","Vegetarian"],["Henry Harris","Groom","Family","yes","Beef"],["Grace Martin","Bride","Friends","yes","Fish"],["Jack Lee","Groom","Friends","wait",""]];
+  d.guests=G.map(g=>({id:uid(),n:g[0],side:g[1],grp:g[2],r:g[3],meal:g[4],plus:false,tb:""}));
+  d.tables[0].n="Family Table";d.tables[1].n="Friends";d.tables[2].n="Work";
+  ["Olivia Brown","Liam Brown","Noah Davis","Amelia White","Henry Harris"].forEach(n=>{d.guests.find(g=>g.n===n).tb=d.tables[0].id});
+  ["Sophia Miller","Mason Taylor","Ethan Jackson","Grace Martin"].forEach(n=>{d.guests.find(g=>g.n===n).tb=d.tables[1].id});
+  d.vendors=[{id:uid(),cat:"Photographer",n:"Golden Hour Photo",ph:"555-0142",em:"hello@example.com",price:2800,dep:800,note:"8 hours, 2 shooters"},{id:uid(),cat:"Venue",n:"Willow Creek Barn",ph:"555-0199",em:"",price:7500,dep:7500,note:"Ceremony + reception"},{id:uid(),cat:"Florist",n:"Petal & Stem",ph:"555-0110",em:"",price:1900,dep:300,note:"Bouquet, 12 centerpieces"}];
+  return d}
+let S;
+function load(){try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v&&v.tasks)return Object.assign(fresh(),v)}catch(e){}return DEMO?demoData():fresh()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Could not save on this device')}}
+S=load();
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const num=v=>{const n=parseFloat(String(v).replace(/[^0-9.\-]/g,''));return isFinite(n)?n:0};
+const money=v=>(CUR[S.cur]||'$')+Math.round(num(v)).toLocaleString('en-US');
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),1800)}
+function theme(){const c=THEMES[S.theme]||THEMES.sage,r=document.documentElement.style;r.setProperty('--bg',c[0]);r.setProperty('--ink',c[1]);r.setProperty('--accent',c[2]);r.setProperty('--soft',c[3]);document.querySelector('meta[name=theme-color]').content=c[2]}
+const daysLeft=()=>{if(!S.date)return null;const p=S.date.split('-');const t=new Date(+p[0],+p[1]-1,+p[2]);const n=new Date();n.setHours(0,0,0,0);return Math.round((t-n)/864e5)};
+const I={home:'<path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/>',list:'<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/>',money:'<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>',users:'<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 15c3 0 5 2 5 4"/>',seat:'<circle cx="12" cy="12" r="5"/><circle cx="12" cy="3.5" r="1.5"/><circle cx="12" cy="20.5" r="1.5"/><circle cx="3.5" cy="12" r="1.5"/><circle cx="20.5" cy="12" r="1.5"/>',more:'<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>'};
+const TABS=[['home','Home'],['tasks','Checklist','list'],['budget','Budget','money'],['guests','Guests','users'],['seating','Seating','seat'],['more','More']];
+let tab='home';
+function nav(){$('#nav').innerHTML=TABS.map(t=>`<button data-t="${t[0]}" class="${tab===t[0]?'on':''}" aria-label="${t[1]}"><svg viewBox="0 0 24 24">${I[t[2]||t[0]]}</svg>${t[1]}</button>`).join('');
+  document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;scrollTo(0,0);render()})}
+function header(){const d=daysLeft();$('#top').innerHTML=`<small>${d===null?'Our wedding plan':d>0?d+' days to go':d===0?'Today is the day':'Happily married'}</small><h1>${esc(S.names||'Our Wedding')}</h1>`}
+function render(){theme();header();nav();({home,tasks,budget,guests,seating,more})[tab]();if(DEMO)$('#demobar').style.display='block'}
+const doneCount=()=>S.tasks.filter(t=>t.d).length;
+const bTot=k=>S.budget.reduce((a,b)=>a+num(b[k]),0);
+function home(){
+  const d=daysLeft(),g=S.guests,yes=g.filter(x=>x.r==='yes').length+g.filter(x=>x.r==='yes'&&x.plus).length,wait=g.filter(x=>x.r==='wait').length;
+  const pct=S.tasks.length?Math.round(doneCount()/S.tasks.length*100):0,spent=bTot('act'),bp=S.total?Math.round(spent/num(S.total)*100):0;
+  const next=S.tasks.filter(t=>!t.d).sort((a,b)=>a.p-b.p).slice(0,4);
+  $('#main').innerHTML=`${!S.names||!S.date?`<div class="card"><h2>Welcome! Let's start</h2><div class="f2"><input class="in" id="h_names" placeholder="Your names" value="${esc(S.names)}"><input class="in" id="h_date" type="date" value="${esc(S.date)}"></div><button class="btn full" id="h_go">Save</button></div>`:''}
+  <div class="card" style="text-align:center"><div class="big">${d===null?'—':Math.max(d,0)}</div><div class="note" style="margin-top:4px">days until the wedding${S.date?' · '+new Date(S.date+'T12:00').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'}):''}</div></div>
+  <div class="stats"><div class="stat"><b>${pct}%</b><span>Checklist done (${doneCount()} of ${S.tasks.length})</span><div class="bar"><i style="width:${pct}%"></i></div></div>
+  <div class="stat"><b class="money">${money(spent)}</b><span>Spent of ${money(S.total)}</span><div class="bar ${bp>100?'over':''}"><i style="width:${Math.min(bp,100)}%"></i></div></div>
+  <div class="stat"><b>${yes}</b><span>Guests coming</span></div><div class="stat"><b>${wait}</b><span>Waiting for reply</span></div></div>
+  <div class="card" style="margin-top:12px"><h2>Next to do</h2>${next.length?next.map(t=>`<div class="row"><div class="chk" data-id="${t.id}"></div><div class="grow"><div class="t">${esc(t.t)}</div><div class="s">${TL[t.p]}</div></div></div>`).join(''):'<div class="empty">Everything is done. Congratulations!</div>'}</div>
+  <div class="brand">PartyClickStudio</div>`;
+  const go=$('#h_go');if(go)go.onclick=()=>{S.names=$('#h_names').value.trim();S.date=$('#h_date').value;save();render();toast('Saved')};
+  document.querySelectorAll('.chk[data-id]').forEach(c=>c.onclick=()=>{const t=S.tasks.find(x=>x.id===c.dataset.id);t.d=true;save();render();toast('Done!')});
+}
+let tf='all';
+function tasks(){
+  const groups=TL.map((n,i)=>[n,S.tasks.filter(t=>t.p===i&&(tf==='all'||(tf==='open'?!t.d:t.d)))]);
+  $('#main').innerHTML=`<div class="card"><h2>Checklist</h2><div class="bar"><i style="width:${S.tasks.length?doneCount()/S.tasks.length*100:0}%"></i></div><div class="note">${doneCount()} of ${S.tasks.length} done</div>
+  <div class="seg" style="margin-top:10px">${[['all','All'],['open','To do'],['done','Done']].map(f=>`<button data-f="${f[0]}" class="${tf===f[0]?'on':''}">${f[1]}</button>`).join('')}</div></div>
+  ${groups.filter(g=>g[1].length).map(g=>`<div class="card"><h3>${g[0]}</h3>${g[1].map(t=>`<div class="row ${t.d?'done':''}"><div class="chk ${t.d?'on':''}" data-id="${t.id}">${t.d?'✓':''}</div><div class="grow"><div class="t">${esc(t.t)}</div></div><button class="x" data-del="${t.id}" aria-label="Delete">×</button></div>`).join('')}</div>`).join('')||'<div class="card empty">Nothing here.</div>'}
+  <div class="card"><h2>Add a task</h2><input class="in" id="t_new" placeholder="e.g. Book a photo booth"><select class="in" id="t_p" style="margin-top:8px">${TL.map((n,i)=>`<option value="${i}">${n}</option>`).join('')}</select><button class="btn full" id="t_add">Add task</button></div><div class="brand">PartyClickStudio</div>`;
+  document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{tf=b.dataset.f;tasks()});
+  document.querySelectorAll('.chk[data-id]').forEach(c=>c.onclick=()=>{const t=S.tasks.find(x=>x.id===c.dataset.id);t.d=!t.d;save();tasks();header()});
+  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{S.tasks=S.tasks.filter(x=>x.id!==b.dataset.del);save();tasks();toast('Task removed')});
+  $('#t_add').onclick=()=>{const v=$('#t_new').value.trim();if(!v)return toast('Type a task first');S.tasks.push({id:uid(),p:+$('#t_p').value,t:v,d:false});save();tasks();toast('Task added')};
+}
+function budget(){
+  const est=bTot('est'),act=bTot('act'),tot=num(S.total),left=tot-act,paid=S.budget.filter(b=>b.paid).reduce((a,b)=>a+num(b.act),0);
+  const cats=[...new Set(S.budget.map(b=>b.cat))].map(c=>[c,S.budget.filter(b=>b.cat===c).reduce((a,b)=>a+num(b.act||b.est),0)]).filter(c=>c[1]>0);const mx=Math.max(1,...cats.map(c=>c[1]));
+  $('#main').innerHTML=`<div class="card"><h2>Budget</h2><div class="f2"><label class="note">Total budget<input class="in" id="b_total" inputmode="decimal" value="${tot||''}"></label><label class="note">Currency<select class="in" id="b_cur">${Object.keys(CUR).map(c=>`<option ${S.cur===c?'selected':''}>${c}</option>`).join('')}</select></label></div>
+  <div style="margin-top:12px"><div class="sum"><span>Planned (estimated)</span><b class="money">${money(est)}</b></div><div class="sum"><span>Actual cost</span><b class="money">${money(act)}</b></div><div class="sum"><span>Paid so far</span><b class="money">${money(paid)}</b></div><div class="sum"><span>${left>=0?'Left in budget':'Over budget'}</span><b class="money" style="color:${left>=0?'var(--accent)':'var(--bad)'}">${money(Math.abs(left))}</b></div></div>
+  <div class="bar ${act>tot?'over':''}"><i style="width:${tot?Math.min(100,act/tot*100):0}%"></i></div>
+  <button class="btn line sm" id="b_split" style="margin-top:12px">Fill estimates from my total</button></div>
+  ${cats.length?`<div class="card chart"><h2>Where the money goes</h2>${cats.map(c=>`<div class="r"><div>${esc(c[0])}</div><div class="bar" style="margin:0"><i style="width:${c[1]/mx*100}%"></i></div><div class="money" style="text-align:right">${money(c[1])}</div></div>`).join('')}</div>`:''}
+  <div class="card"><h2>Items</h2>${S.budget.map(b=>`<div class="row" style="flex-wrap:wrap"><div class="grow" style="flex-basis:100%"><input class="in" data-k="item" data-id="${b.id}" value="${esc(b.item)}" style="font-weight:600"></div>
+  <div class="f2" style="flex:1"><label class="note">Estimated<input class="in" data-k="est" data-id="${b.id}" inputmode="decimal" value="${num(b.est)||''}"></label><label class="note">Actual<input class="in" data-k="act" data-id="${b.id}" inputmode="decimal" value="${num(b.act)||''}"></label></div>
+  <label class="note" style="display:flex;align-items:center;gap:6px;margin-top:18px"><input type="checkbox" data-k="paid" data-id="${b.id}" ${b.paid?'checked':''}>Paid</label><button class="x" data-del="${b.id}" style="margin-top:18px">×</button></div>`).join('')}
+  <h3>Add an item</h3><div class="f2"><select class="in" id="b_cat">${CATS.map(c=>`<option>${c[0]}</option>`).join('')}</select><input class="in" id="b_item" placeholder="e.g. Photo booth"></div><button class="btn full" id="b_add">Add item</button></div><div class="brand">PartyClickStudio</div>`;
+  $('#b_total').onchange=e=>{S.total=num(e.target.value);save();budget()};$('#b_cur').onchange=e=>{S.cur=e.target.value;save();budget()};
+  $('#b_split').onclick=()=>{CATS.forEach(c=>{const b=S.budget.find(x=>x.item===c[0]);if(b)b.est=Math.round(num(S.total)*c[1]/100)});save();budget();toast('Estimates filled')};
+  document.querySelectorAll('#main [data-k]').forEach(i=>i.onchange=()=>{const b=S.budget.find(x=>x.id===i.dataset.id);b[i.dataset.k]=i.type==='checkbox'?i.checked:(i.dataset.k==='item'?i.value:num(i.value));save();budget()});
+  document.querySelectorAll('[data-del]').forEach(x=>x.onclick=()=>{S.budget=S.budget.filter(b=>b.id!==x.dataset.del);save();budget()});
+  $('#b_add').onclick=()=>{const it=$('#b_item').value.trim()||$('#b_cat').value;S.budget.push({id:uid(),cat:$('#b_cat').value,item:it,est:0,act:0,paid:false});save();budget();toast('Item added')};
+}
+let gq='',gf='all',gedit=null;
+function guests(){
+  const G=S.guests,list=G.filter(g=>(gf==='all'||g.r===gf)&&(!gq||(g.n+' '+g.grp+' '+g.side).toLowerCase().includes(gq.toLowerCase())));
+  const c=r=>G.filter(g=>g.r===r).length,heads=G.filter(g=>g.r==='yes').length+G.filter(g=>g.r==='yes'&&g.plus).length;
+  const meals={};G.filter(g=>g.r==='yes'&&g.meal).forEach(g=>meals[g.meal]=(meals[g.meal]||0)+1);
+  const e=gedit&&G.find(g=>g.id===gedit);
+  $('#main').innerHTML=`<div class="stats"><div class="stat"><b>${G.length}</b><span>Invited</span></div><div class="stat"><b>${heads}</b><span>Coming (with plus ones)</span></div><div class="stat"><b>${c('wait')}</b><span>Waiting</span></div><div class="stat"><b>${c('no')}</b><span>Can't come</span></div></div>
+  ${Object.keys(meals).length?`<div class="card" style="margin-top:12px"><h2>Meals</h2>${Object.entries(meals).map(m=>`<div class="sum"><span>${esc(m[0])}</span><b>${m[1]}</b></div>`).join('')}</div>`:''}
+  <div class="card" style="margin-top:12px"><h2>${e?'Edit guest':'Add a guest'}</h2><input class="in" id="g_n" placeholder="Full name" value="${esc(e?e.n:'')}">
+  <div class="f2" style="margin-top:8px"><select class="in" id="g_side">${['Bride','Groom','Both'].map(s=>`<option ${e&&e.side===s?'selected':''}>${s}</option>`).join('')}</select><input class="in" id="g_grp" placeholder="Group" value="${esc(e?e.grp:'')}"></div>
+  <div class="f2" style="margin-top:8px"><select class="in" id="g_r">${[['wait','Waiting'],['yes','Coming'],['no',"Can't come"]].map(s=>`<option value="${s[0]}" ${e&&e.r===s[0]?'selected':''}>${s[1]}</option>`).join('')}</select><input class="in" id="g_meal" placeholder="Meal choice" value="${esc(e?e.meal:'')}"></div>
+  <label class="note" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="g_plus" ${e&&e.plus?'checked':''}>Bringing a plus one</label>
+  <button class="btn full" id="g_save">${e?'Save changes':'Add guest'}</button>${e?'<button class="btn line full" id="g_cancel">Cancel</button>':''}
+  <details style="margin-top:10px"><summary class="note">Add many guests at once</summary><textarea class="in" id="g_bulk" rows="4" placeholder="One name on each line" style="margin-top:8px"></textarea><button class="btn line full" id="g_bulkadd">Add all</button></details></div>
+  <div class="card"><h2>Guest list</h2><input class="in" id="g_q" placeholder="Search guests" value="${esc(gq)}"><div class="seg" style="margin-top:10px">${[['all','All'],['yes','Coming'],['wait','Waiting'],['no',"Can't come"]].map(f=>`<button data-f="${f[0]}" class="${gf===f[0]?'on':''}">${f[1]}</button>`).join('')}</div>
+  ${list.map(g=>`<div class="row"><div class="grow"><div class="t">${esc(g.n)}${g.plus?' +1':''}</div><div class="s">${esc(g.side)}${g.grp?' · '+esc(g.grp):''}${g.meal?' · '+esc(g.meal):''}</div></div><span class="pill ${g.r}">${g.r==='yes'?'Coming':g.r==='no'?"Can't come":'Waiting'}</span><button class="btn line sm" data-ed="${g.id}">Edit</button><button class="x" data-del="${g.id}">×</button></div>`).join('')||'<div class="empty">No guests yet.</div>'}</div><div class="brand">PartyClickStudio</div>`;
+  $('#g_q').oninput=ev=>{gq=ev.target.value;const p=ev.target.selectionStart;guests();const q=$('#g_q');q.focus();q.setSelectionRange(p,p)};
+  document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{gf=b.dataset.f;guests()});
+  $('#g_save').onclick=()=>{const n=$('#g_n').value.trim();if(!n)return toast('Type a name first');const v={n,side:$('#g_side').value,grp:$('#g_grp').value.trim(),r:$('#g_r').value,meal:$('#g_meal').value.trim(),plus:$('#g_plus').checked};
+    if(e)Object.assign(e,v);else S.guests.push(Object.assign({id:uid(),tb:''},v));gedit=null;save();guests();toast(e?'Saved':'Guest added')};
+  if(e)$('#g_cancel').onclick=()=>{gedit=null;guests()};
+  $('#g_bulkadd').onclick=()=>{const L=$('#g_bulk').value.split('\n').map(s=>s.trim()).filter(Boolean);L.forEach(n=>S.guests.push({id:uid(),n,side:'Both',grp:'',r:'wait',meal:'',plus:false,tb:''}));save();guests();toast(L.length+' guests added')};
+  document.querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>{gedit=b.dataset.ed;guests();scrollTo(0,0)});
+  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{S.guests=S.guests.filter(g=>g.id!==b.dataset.del);save();guests();toast('Guest removed')});
+}
+let selG=null;
+function seating(){
+  const seated=t=>S.guests.filter(g=>g.tb===t.id),seats=g=>1+(g.plus?1:0),used=t=>seated(t).reduce((a,g)=>a+seats(g),0);
+  const pool=S.guests.filter(g=>g.r!=='no'&&!S.tables.some(t=>t.id===g.tb));
+  $('#main').innerHTML=`<div class="card"><h2>Seating chart</h2><p class="note" style="margin-top:0">Tap a guest, then tap a table. On a computer you can also drag. Tap a seated guest and then "Not seated" to move them back.</p>
+  <h3>Not seated (${pool.length})</h3><div class="pool" id="pool" data-tb="">${pool.map(g=>chip(g)).join('')||'<div class="empty">Everyone has a seat.</div>'}</div></div>
+  <div class="tables">${S.tables.map(t=>{const u=used(t);return`<div class="tbl ${u>t.s?'over':u===t.s?'full':''} ${selG?'target':''}" data-tb="${t.id}"><h4>${esc(t.n)} <span>${u}/${t.s}</span></h4>${seated(t).map(g=>chip(g)).join('')}</div>`}).join('')}</div>
+  <div class="card" style="margin-top:12px"><h2>Tables</h2>${S.tables.map(t=>`<div class="row"><input class="in" data-tn="${t.id}" value="${esc(t.n)}" style="flex:2"><input class="in" data-ts="${t.id}" inputmode="numeric" value="${t.s}" style="flex:1;max-width:80px" aria-label="Seats"><button class="x" data-del="${t.id}">×</button></div>`).join('')}
+  <button class="btn full" id="tb_add">Add a table</button><p class="note">Guests who can't come are not shown. A plus one takes a second seat.</p></div><div class="brand">PartyClickStudio</div>`;
+  function chip(g){return`<span class="chip ${selG===g.id?'sel':''}" data-g="${g.id}" draggable="true">${esc(g.n)}${g.plus?' +1':''}</span>`}
+  const move=(gid,tb)=>{const g=S.guests.find(x=>x.id===gid);if(!g)return;g.tb=tb;selG=null;save();seating();const t=S.tables.find(x=>x.id===tb);toast(t?g.n+' → '+t.n:g.n+' is not seated')};
+  document.querySelectorAll('.chip').forEach(c=>{c.onclick=ev=>{ev.stopPropagation();const z=c.closest('[data-tb]').dataset.tb,sg=selG&&S.guests.find(x=>x.id===selG);const sz=sg?(S.tables.some(t=>t.id===sg.tb)?sg.tb:''):null;if(sg&&selG!==c.dataset.g&&sz!==z){move(selG,z);return}selG=selG===c.dataset.g?null:c.dataset.g;seating()};c.ondragstart=ev=>ev.dataTransfer.setData('text/plain',c.dataset.g)});
+  document.querySelectorAll('[data-tb]').forEach(z=>{z.onclick=()=>{if(selG)move(selG,z.dataset.tb)};z.ondragover=ev=>ev.preventDefault();z.ondrop=ev=>{ev.preventDefault();move(ev.dataTransfer.getData('text/plain'),z.dataset.tb)}});
+  document.querySelectorAll('[data-tn]').forEach(i=>i.onchange=()=>{S.tables.find(t=>t.id===i.dataset.tn).n=i.value;save();seating()});
+  document.querySelectorAll('[data-ts]').forEach(i=>i.onchange=()=>{S.tables.find(t=>t.id===i.dataset.ts).s=Math.max(1,Math.round(num(i.value)));save();seating()});
+  document.querySelectorAll('.card [data-del]').forEach(b=>b.onclick=()=>{S.guests.forEach(g=>{if(g.tb===b.dataset.del)g.tb=''});S.tables=S.tables.filter(t=>t.id!==b.dataset.del);save();seating()});
+  $('#tb_add').onclick=()=>{S.tables.push({id:uid(),n:'Table '+(S.tables.length+1),s:8});save();seating()};
+}
+function more(){
+  const V=S.vendors;
+  $('#main').innerHTML=`<div class="card"><h2>Vendors</h2>${V.map(v=>`<div class="row" style="align-items:flex-start"><div class="grow"><div class="t"><b>${esc(v.n)}</b> <span class="pill">${esc(v.cat)}</span></div>
+  <div class="s">${v.ph?`<a href="tel:${esc(v.ph.replace(/[^0-9+]/g,''))}">${esc(v.ph)}</a>`:''}${v.ph&&v.em?' · ':''}${v.em?`<a href="mailto:${esc(v.em)}">${esc(v.em)}</a>`:''}</div>
+  <div class="s">Price ${money(v.price)} · Deposit paid ${money(v.dep)} · Still to pay <b>${money(num(v.price)-num(v.dep))}</b></div>${v.note?`<div class="s">${esc(v.note)}</div>`:''}</div><button class="x" data-del="${v.id}">×</button></div>`).join('')||'<div class="empty">No vendors yet.</div>'}
+  <h3>Add a vendor</h3><div class="f2"><input class="in" id="v_n" placeholder="Business name"><input class="in" id="v_cat" placeholder="Type (e.g. Florist)"></div>
+  <div class="f2" style="margin-top:8px"><input class="in" id="v_ph" placeholder="Phone" inputmode="tel"><input class="in" id="v_em" placeholder="Email" inputmode="email"></div>
+  <div class="f2" style="margin-top:8px"><input class="in" id="v_pr" placeholder="Price" inputmode="decimal"><input class="in" id="v_dep" placeholder="Deposit paid" inputmode="decimal"></div>
+  <input class="in" id="v_note" placeholder="Notes" style="margin-top:8px"><button class="btn full" id="v_add">Add vendor</button></div>
+  <div class="card"><h2>Wedding details</h2><div class="f2"><input class="in" id="s_names" placeholder="Your names" value="${esc(S.names)}"><input class="in" id="s_date" type="date" value="${esc(S.date)}"></div>
+  <label class="note">Colour style<select class="in" id="s_theme"><option value="sage">Sage</option><option value="blush">Blush</option><option value="navy">Navy</option><option value="black">Black</option></select></label><button class="btn full" id="s_save">Save details</button></div>
+  <div class="card"><h2>Backup</h2><p class="note" style="margin-top:0">Your plan is saved on this phone or computer only. Save a backup file now and then, and use it to move your plan to another device.</p>
+  <button class="btn full" id="x_exp">Save a backup file</button><label class="btn line full" style="text-align:center">Load a backup file<input type="file" id="x_imp" accept=".json,application/json" hidden></label>
+  <button class="btn line full" id="x_csv">Save guest list as a spreadsheet (CSV)</button></div>
+  <div class="card"><h2>Use it like an app</h2><p class="note" style="margin-top:0">iPhone: tap Share, then Add to Home Screen. Android: tap the menu, then Add to Home screen or Install app. After the first visit it also opens without internet.</p></div>
+  <div class="card"><h2>Start over</h2><button class="btn line full" id="x_reset" style="color:var(--bad);border-color:var(--bad)">Clear everything</button></div><div class="brand">PartyClickStudio</div>`;
+  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{S.vendors=S.vendors.filter(v=>v.id!==b.dataset.del);save();more()});
+  $('#v_add').onclick=()=>{const n=$('#v_n').value.trim();if(!n)return toast('Type a business name');S.vendors.push({id:uid(),n,cat:$('#v_cat').value.trim()||'Vendor',ph:$('#v_ph').value.trim(),em:$('#v_em').value.trim(),price:num($('#v_pr').value),dep:num($('#v_dep').value),note:$('#v_note').value.trim()});save();more();toast('Vendor added')};
+  $('#s_theme').value=S.theme;$('#s_theme').onchange=e=>{S.theme=e.target.value;save();theme()};
+  $('#s_save').onclick=()=>{S.names=$('#s_names').value.trim();S.date=$('#s_date').value;S.theme=$('#s_theme').value;save();render();toast('Saved')};
+  const dl=(name,text,type)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)};
+  $('#x_exp').onclick=()=>{dl('wedding-plan-backup-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify(S),'application/json');toast('Backup saved')};
+  $('#x_imp').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const v=JSON.parse(r.result);if(!v.tasks||!v.guests)throw 0;S=Object.assign(fresh(),v);save();render();toast('Backup loaded')}catch(x){toast('This is not a planner backup file')}};r.readAsText(f)};
+  $('#x_csv').onclick=()=>{const q=s=>'"'+String(s??'').replace(/"/g,'""')+'"';const rows=[['Name','Side','Group','RSVP','Meal','Plus one','Table']].concat(S.guests.map(g=>[g.n,g.side,g.grp,g.r==='yes'?'Coming':g.r==='no'?"Can't come":'Waiting',g.meal,g.plus?'Yes':'No',(S.tables.find(t=>t.id===g.tb)||{}).n||'']));dl('guest-list.csv',rows.map(r=>r.map(q).join(',')).join('\n'),'text/csv');toast('Guest list saved')};
+  $('#x_reset').onclick=()=>{const b=$('#x_reset');if(b.dataset.sure){S=fresh();save();tab='home';render();toast('Cleared')}else{b.dataset.sure=1;b.textContent='Tap again to clear everything'}};
+}
+render();
+
+</script>
+</body>
+</html>
