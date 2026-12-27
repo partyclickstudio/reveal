@@ -1,0 +1,1 @@
+{"name": "Party Game Show", "short_name": "Game Show", "start_url": "gameshow-g8h3sw.html", "scope": "./", "display": "standalone", "background_color": "#2b1d4f", "theme_color": "#2b1d4f", "icons": [{"src": "gameshow-icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}]}

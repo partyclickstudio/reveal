@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2b1d4f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Party Game">
+<title>Party Game Show</title>
+<link rel="apple-touch-icon" href="gameshow-icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Great+Vibes&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#2b1d4f;--bg2:#3d2a6b;--ink:#fff;--ac:#ff6fa8;--gold:#ffd166;--card:#fff;--cink:#2b1d4f}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%;background:var(--bg);color:var(--ink);font-family:Fredoka,system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+.demo{background:var(--gold);color:#3a2a00;font-size:13px;text-align:center;padding:6px 10px}
+.wrap{max-width:860px;margin:0 auto;padding:18px 14px 50px}
+h1{font-size:30px;font-weight:600}
+.lead{opacity:.8;font-size:15px;margin-top:4px}
+.card{background:var(--card);color:var(--cink);border-radius:22px;padding:16px;margin-top:14px}
+.card h2{font-size:19px;font-weight:600;margin-bottom:8px}
+.row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #eee}
+.row:last-child{border-bottom:0}.row .g{flex:1;min-width:0}
+.btn{border:0;border-radius:40px;padding:12px 18px;background:var(--ac);color:#fff;font-weight:600;font-size:15px;cursor:pointer}
+.btn.line{background:none;border:2px solid var(--ac);color:var(--ac)}
+.btn.gold{background:var(--gold);color:#3a2a00}
+.btn.full{display:block;width:100%;margin-top:10px}
+.btn.sm{padding:7px 12px;font-size:13px}
+.in{width:100%;border:2px solid #e6e1f0;border-radius:12px;padding:10px 12px;background:#fff;font-size:16px;color:var(--cink)}
+.lab{display:block;font-size:12px;opacity:.75;margin-top:8px}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.f2>*{min-width:0}
+.f4{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.x{background:none;border:0;font-size:22px;opacity:.45;cursor:pointer;padding:0 6px;color:inherit}
+.pill{display:inline-block;font-size:11px;border-radius:12px;padding:2px 9px;background:#efe9fb;color:var(--cink);margin-left:4px}
+.q{border:2px solid #eee;border-radius:16px;padding:10px;margin-top:10px}
+.q .hd{display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:14px}
+.note{font-size:13px;opacity:.75;line-height:1.5;margin-top:6px}
+.packs{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin-top:8px}
+.pack{border:2px solid #eee;border-radius:16px;padding:12px;text-align:left;background:#fff;cursor:pointer;color:var(--cink)}
+.pack b{display:block;font-size:15px}.pack span{font-size:12px;opacity:.7}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111;color:#fff;border-radius:20px;padding:9px 16px;font-size:14px;opacity:0;transition:opacity .3s;z-index:30;pointer-events:none}
+.toast.show{opacity:1}
+.brand{text-align:center;font-size:10px;letter-spacing:3px;opacity:.45;text-transform:uppercase;margin-top:22px}
+/* stage */
+#stage{position:fixed;inset:0;background:radial-gradient(circle at 50% 30%,var(--bg2),var(--bg));display:none;flex-direction:column;z-index:20;padding:2.2vh 3vw}
+#stage.on{display:flex}
+.st-top{display:flex;justify-content:space-between;align-items:center;font-size:clamp(13px,1.6vw,22px);opacity:.85;gap:10px}
+.st-top b{font-family:"Great Vibes",cursive;font-weight:400;font-size:clamp(26px,3.4vw,52px);opacity:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st-main{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;min-height:0}
+.st-q{font-size:clamp(24px,4.2vw,64px);font-weight:600;line-height:1.15;max-width:92%;word-break:break-word}
+.st-opts{display:grid;grid-template-columns:1fr 1fr;gap:1.6vw;margin-top:3vh;width:min(90%,1100px)}
+.st-opt{background:rgba(255,255,255,.1);border:3px solid rgba(255,255,255,.25);border-radius:22px;padding:1.6vh 1.4vw;font-size:clamp(18px,2.6vw,40px);text-align:left;display:flex;gap:1vw;align-items:center;transition:all .4s}
+.st-opt i{font-style:normal;background:var(--ac);border-radius:50%;width:1.7em;height:1.7em;display:flex;align-items:center;justify-content:center;flex:none;font-size:.8em;font-weight:600}
+.st-opt.ok{background:#2ecc71;border-color:#fff;transform:scale(1.04)}
+.st-opt.no{opacity:.35}
+.st-ans{margin-top:3vh;background:var(--gold);color:#3a2a00;border-radius:24px;padding:2vh 3vw;font-size:clamp(22px,3.6vw,56px);font-weight:600;animation:pop .5s cubic-bezier(.3,1.6,.5,1);max-width:92%;word-break:break-word}
+@keyframes pop{from{transform:scale(.5);opacity:0}}
+.timer{width:clamp(70px,9vw,140px);height:clamp(70px,9vw,140px);position:relative;margin-top:2vh}
+.timer svg{width:100%;height:100%;transform:rotate(-90deg)}
+.timer b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:clamp(24px,3.4vw,52px);font-weight:600}
+.timer.low b{color:#ff5a5a}
+.st-bot{display:flex;gap:1vw;justify-content:center;flex-wrap:wrap;margin-top:1.5vh}
+.team{background:rgba(255,255,255,.12);border-radius:18px;padding:1vh 1.4vw;min-width:12vw;text-align:center;cursor:pointer;border:3px solid transparent;transition:transform .2s;color:#fff}
+.team .n{font-size:clamp(13px,1.5vw,22px);opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:22vw}
+.team .s{font-size:clamp(22px,3vw,46px);font-weight:600;line-height:1.1}
+.team.bump{transform:scale(1.12);border-color:var(--gold)}
+.ctrl{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:1.2vh}
+.ctrl button{background:rgba(255,255,255,.14);border:0;color:#fff;border-radius:30px;padding:8px 14px;font-size:clamp(12px,1.2vw,16px);cursor:pointer}
+.ctrl button.main{background:var(--ac)}
+.keys{font-size:11px;opacity:.5;text-align:center;margin-top:6px}
+.winner{font-size:clamp(28px,5vw,80px);font-weight:600}
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:2vw;margin-top:4vh}
+.pod{background:rgba(255,255,255,.14);border-radius:18px 18px 0 0;width:clamp(110px,16vw,240px);display:flex;flex-direction:column;justify-content:flex-start;align-items:center;padding-top:1.5vh}
+.pod b{font-size:clamp(24px,3vw,48px)}.pod span{font-size:clamp(14px,1.6vw,24px);padding:0 6px;word-break:break-word}
+.pod.p1{background:var(--gold);color:#3a2a00}
+canvas#cf{position:fixed;inset:0;pointer-events:none;z-index:25}
+@media (max-width:600px){.st-opts{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<canvas id="cf"></canvas>
+<div class="demo" id="demobar" style="display:none">Demo with a sample game. Buy the game show to make and save your own games.</div>
+<div class="wrap" id="app"></div>
+<div id="stage"></div>
+<div class="toast" id="toast"></div>
+<script>
+const DEMO=true;
+const KEY=DEMO?'gameshow_demo_v1':'gameshow_v1';
+const uid=()=>Math.random().toString(36).slice(2,9);
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),1800)}
+const TH={berry:['Berry','#2b1d4f','#3d2a6b','#ff6fa8','#ffd166'],blush:['Blush','#5a2f3e','#7c4356','#f6b5c6','#ffe3a3'],ocean:['Ocean','#0f2f4a','#16466b','#35c6d9','#ffd166'],gold:['Black & Gold','#121212','#2a2a2a','#d4af37','#f5e6b8'],sage:['Sage','#2f3e33','#45594a','#d9a7a0','#f4e3b5']};
+function theme(t){const c=TH[t]||TH.berry,r=document.documentElement.style;r.setProperty('--bg',c[1]);r.setProperty('--bg2',c[2]);r.setProperty('--ac',c[3]);r.setProperty('--gold',c[4]);document.querySelector('meta[name=theme-color]').content=c[1]}
+const Q=(t,a,o,c,p)=>({id:uid(),t,a:a||'',o:o||[],c:c??-1,p:p||1});
+const PACKS=[
+ {n:'Bridal Shower: Know the Bride',d:'12 fill-in questions about the bride',make:()=>[Q("What is the bride's favorite food?"),Q("Where did the couple meet?"),Q("What was their first date?"),Q("Who said I love you first?"),Q("What is the bride's go-to coffee order?"),Q("What is her favorite movie?"),Q("What is her dream vacation spot?"),Q("What was her first job?"),Q("Which song makes her dance every time?"),Q("What is her biggest pet peeve?"),Q("Who is the better cook, bride or groom?","",["Bride","Groom"],-1),Q("How long have they been together?")]},
+ {n:'Wedding Traditions Trivia',d:'10 multiple-choice questions, answers included',make:()=>[Q("Something old, something new, something borrowed, something ...","",["Gold","Blue","Pink","Silver"],1),Q("Which finger traditionally wears the wedding ring?","",["Left ring finger","Right index finger","Left thumb","Right pinky"],0),Q("What is the traditional gift for a 1st anniversary?","",["Paper","Gold","Wood","Glass"],0),Q("What is the traditional gift for a 25th anniversary?","",["Silver","Pearl","Ruby","Tin"],0),Q("What is the traditional gift for a 50th anniversary?","",["Diamond","Gold","Silver","Crystal"],1),Q("What does the bride traditionally toss to her guests?","",["Her shoe","The bouquet","Her veil","A coin"],1),Q("What does the groom traditionally toss?","",["His tie","The garter","His hat","The ring box"],1),Q("What is the groom's side of the wedding party called?","",["Groomsmen","Bridesmen","Best guys","Ushers only"],0),Q("Who traditionally carries the rings down the aisle?","",["The ring bearer","The flower girl","The officiant","The DJ"],0),Q("What is a honeymoon?","",["A trip after the wedding","A wedding dessert","The first dance","A bridal shower game"],0)]},
+ {n:'Bachelorette: Who Said It?',d:'8 open questions, fill in the answers',make:()=>[Q("Who in the room has known the bride the longest?"),Q("Who is most likely to cry at the wedding?"),Q("Who is most likely to lose their phone tonight?"),Q("Who is the bride's partner in crime?"),Q("Who will be first on the dance floor?"),Q("Who planned the best trip with the bride?"),Q("Who gives the best advice?"),Q("Who is most likely to be late?")]},
+ {n:'Baby Shower Trivia',d:'8 multiple-choice questions, answers included',make:()=>[Q("About how many hours a day does a newborn sleep?","",["4 to 6","8 to 10","14 to 17","20 to 24"],2),Q("Around what age do most babies get their first tooth?","",["1 month","6 months","18 months","2 years"],1),Q("A baby is born with more bones than an adult. About how many?","",["100","206","About 300","500"],2),Q("What is a baby kangaroo called?","",["A cub","A joey","A kit","A calf"],1),Q("What is a baby swan called?","",["A cygnet","A duckling","A gosling","A kid"],0),Q("What is a baby goat called?","",["A lamb","A kid","A foal","A pup"],1),Q("What is a baby cat called?","",["A puppy","A kitten","A cub","A chick"],1),Q("What do you call a baby's first stool?","",["Meconium","Colostrum","Vernix","Lanugo"],0)]},
+ {n:'Guess the Price: Baby Items',d:'6 price guesses, you type your local prices',make:()=>[Q("How much is this pack of diapers?","Type your price"),Q("How much is this baby bottle?","Type your price"),Q("How much is this pack of wipes?","Type your price"),Q("How much is this pacifier?","Type your price"),Q("How much is this baby shampoo?","Type your price"),Q("How much is this onesie?","Type your price")]},
+ {n:'Empty game',d:'Start from scratch',make:()=>[Q('')]}];
+function newGame(pi){const P=PACKS[pi];return{id:uid(),title:P.n==='Empty game'?'My Party Game':P.n,th:'berry',sec:30,teams:[{id:uid(),n:'Team Bride',s:0},{id:uid(),n:'Team Groom',s:0}],qs:P.make()}}
+function fresh(){return{games:[]}}
+function demoData(){const g=newGame(1);g.title="Emma's Bridal Shower";g.teams=[{id:uid(),n:'Team Bride',s:0},{id:uid(),n:'Team Groom',s:0},{id:uid(),n:'The Aunties',s:0}];return{games:[g]}}
+let S;try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}if(!S||!Array.isArray(S.games))S=DEMO?demoData():fresh();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Could not save on this device')}};
+let view='home',cur=null;
+const G=()=>S.games.find(g=>g.id===cur);
+function render(){const db=$('#demobar');if(DEMO&&db)db.style.display='block';theme(G()?G().th:'berry');view==='edit'&&G()?edit():home()}
+function home(){
+  $('#app').innerHTML=`<h1>Party Game Show</h1><p class="lead">Show questions on your TV or laptop, run the timer, reveal the answers and keep score.</p>
+  <div class="card"><h2>My games</h2>${S.games.map(g=>`<div class="row"><div class="g"><b>${esc(g.title)}</b><div class="note" style="margin:0">${g.qs.length} questions · ${g.teams.length} teams</div></div><button class="btn sm" data-play="${g.id}">Play</button><button class="btn line sm" data-ed="${g.id}">Edit</button><button class="x" data-del="${g.id}" aria-label="Delete">×</button></div>`).join('')||'<p class="note">No games yet. Start one from a pack below.</p>'}</div>
+  <div class="card"><h2>Start a new game</h2><p class="note" style="margin-top:0">Pick a pack. You can change every question, answer and team after.</p><div class="packs">${PACKS.map((p,i)=>`<button class="pack" data-pk="${i}"><b>${esc(p.n)}</b><span>${esc(p.d)}</span></button>`).join('')}</div></div>
+  <div class="card"><h2>How to play on a TV</h2><p class="note" style="margin-top:0">Open this page on a laptop and connect it to the TV with an HDMI cable, or share the screen to a smart TV. Press Play, then Full screen. Keys: Space starts or pauses the timer, R reveals the answer, the right arrow goes to the next question, the left arrow goes back, and number keys 1 to 6 give a point to a team.</p>
+  <p class="note">Games are saved in this browser on this device. Use Backup to keep a copy.</p><div class="f2" style="margin-top:8px"><button class="btn line" id="exp">Save a backup file</button><label class="btn line" style="text-align:center">Load a backup file<input type="file" id="imp" accept=".json,application/json" hidden></label></div></div>
+  <div class="brand">PartyClickStudio</div>`;
+  document.querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>{const g=newGame(+b.dataset.pk);S.games.unshift(g);save();cur=g.id;view='edit';render();scrollTo(0,0);toast('Game created')});
+  document.querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>{cur=b.dataset.ed;view='edit';render();scrollTo(0,0)});
+  document.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>{cur=b.dataset.play;play()});
+  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(!b.dataset.s){b.dataset.s=1;b.textContent='Sure?';b.style.fontSize='13px';return}S.games=S.games.filter(g=>g.id!==b.dataset.del);save();render()});
+  $('#exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='party-games-backup.json';document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),500);toast('Backup saved')};
+  $('#imp').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const v=JSON.parse(r.result);if(!Array.isArray(v.games))throw 0;S=v;save();render();toast('Backup loaded')}catch(x){toast('This is not a game backup file')}};r.readAsText(f)};
+}
+function edit(){const g=G();
+  $('#app').innerHTML=`<button class="btn line sm" id="back" style="border-color:#fff;color:#fff">← My games</button>
+  <div class="card"><h2>Game</h2><label class="lab">Title on the screen</label><input class="in" id="g_t" maxlength="50" value="${esc(g.title)}">
+  <div class="f2"><div><label class="lab">Seconds per question (0 = no timer)</label><input class="in" id="g_s" inputmode="numeric" value="${g.sec}"></div><div><label class="lab">Colours</label><select class="in" id="g_th">${Object.entries(TH).map(([k,v])=>`<option value="${k}" ${g.th===k?'selected':''}>${v[0]}</option>`).join('')}</select></div></div></div>
+  <div class="card"><h2>Teams</h2>${g.teams.map((t,i)=>`<div class="row"><span style="opacity:.6;width:18px">${i+1}</span><input class="in" data-tn="${t.id}" maxlength="24" value="${esc(t.n)}">${g.teams.length>1?`<button class="x" data-td="${t.id}">×</button>`:''}</div>`).join('')}${g.teams.length<6?'<button class="btn line full" id="t_add">+ Add a team</button>':''}</div>
+  <div class="card"><h2>Questions (${g.qs.length})</h2><p class="note" style="margin-top:0">Fill in the answer to show it on reveal. Add 2 to 4 choices for a multiple-choice question and pick the right one.</p>
+  ${g.qs.map((q,i)=>`<div class="q"><div class="hd">Question ${i+1}<span>${i>0?`<button class="x" data-up="${i}" title="Move up">↑</button>`:''}<button class="x" data-qd="${q.id}" title="Delete">×</button></span></div>
+   <textarea class="in" rows="2" maxlength="160" data-q="${q.id}" data-k="t" placeholder="Type the question">${esc(q.t)}</textarea>
+   <label class="lab">Answer (shown when you reveal)</label><input class="in" maxlength="120" data-q="${q.id}" data-k="a" value="${esc(q.a)}" placeholder="${q.o.length?'Optional for multiple choice':'Type the answer'}">
+   <label class="lab">Choices (optional) · tap ✓ to mark the right one</label><div class="f4">${[0,1,2,3].map(j=>`<div style="display:flex;gap:4px"><input class="in" maxlength="60" data-q="${q.id}" data-o="${j}" value="${esc(q.o[j]||'')}" placeholder="Choice ${'ABCD'[j]}"><button class="btn sm ${q.c===j?'':'line'}" data-q="${q.id}" data-c="${j}" style="padding:6px 10px">✓</button></div>`).join('')}</div>
+   <label class="lab">Points</label><select class="in" data-q="${q.id}" data-k="p" style="max-width:110px">${[1,2,3,5].map(p=>`<option ${q.p===p?'selected':''}>${p}</option>`).join('')}</select></div>`).join('')}
+   <button class="btn line full" id="q_add">+ Add a question</button></div>
+  <button class="btn full" id="play">Play this game</button><div class="brand">PartyClickStudio</div>`;
+  $('#back').onclick=()=>{view='home';cur=null;render()};
+  $('#g_t').oninput=e=>{g.title=e.target.value;save()};$('#g_s').oninput=e=>{g.sec=Math.max(0,Math.min(600,parseInt(e.target.value,10)||0));save()};$('#g_th').onchange=e=>{g.th=e.target.value;save();theme(g.th)};
+  document.querySelectorAll('[data-tn]').forEach(i=>i.oninput=()=>{g.teams.find(t=>t.id===i.dataset.tn).n=i.value;save()});
+  document.querySelectorAll('[data-td]').forEach(b=>b.onclick=()=>{g.teams=g.teams.filter(t=>t.id!==b.dataset.td);save();edit()});
+  const ta=$('#t_add');if(ta)ta.onclick=()=>{g.teams.push({id:uid(),n:'Team '+(g.teams.length+1),s:0});save();edit()};
+  const fq=id=>g.qs.find(q=>q.id===id);
+  document.querySelectorAll('[data-k]').forEach(i=>i[i.tagName==='SELECT'?'onchange':'oninput']=()=>{const q=fq(i.dataset.q);q[i.dataset.k]=i.dataset.k==='p'?+i.value:i.value;save()});
+  document.querySelectorAll('[data-o]').forEach(i=>i.oninput=()=>{const q=fq(i.dataset.q),o=[0,1,2,3].map(j=>j===+i.dataset.o?i.value:(q.o[j]||''));q.o=o;while(q.o.length&&!q.o[q.o.length-1])q.o.pop();if(q.c>=q.o.length)q.c=-1;save()});
+  document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const q=fq(b.dataset.q);const j=+b.dataset.c;if(!(q.o[j]||'').trim())return toast('Type that choice first');q.c=q.c===j?-1:j;save();edit()});
+  document.querySelectorAll('[data-qd]').forEach(b=>b.onclick=()=>{if(g.qs.length<2)return toast('A game needs at least one question');g.qs=g.qs.filter(q=>q.id!==b.dataset.qd);save();edit()});
+  document.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>{const i=+b.dataset.up;[g.qs[i-1],g.qs[i]]=[g.qs[i],g.qs[i-1]];save();edit()});
+  $('#q_add').onclick=()=>{g.qs.push(Q(''));save();edit();setTimeout(()=>document.querySelectorAll('textarea[data-k=t]')[g.qs.length-1].focus(),50)};
+  $('#play').onclick=play}
+/* ---------- stage ---------- */
+let qi=0,rev=false,left=0,run=false,tmr=null,fin=false;
+function confetti(){const c=$('#cf'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;const cs=getComputedStyle(document.documentElement);const col=[cs.getPropertyValue('--ac'),cs.getPropertyValue('--gold'),'#ffffff','#7fe0c4'];const P=Array.from({length:220},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height*.6,r:6+Math.random()*8,v:2.5+Math.random()*4,w:Math.random()*6,c:col[Math.random()*4|0]}));let n=0;
+  (function f(){x.clearRect(0,0,c.width,c.height);P.forEach(p=>{p.y+=p.v;p.w+=.1;x.fillStyle=p.c;x.save();x.translate(p.x+Math.sin(p.w)*14,p.y);x.rotate(p.w);x.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);x.restore()});if(++n<480)requestAnimationFrame(f);else x.clearRect(0,0,c.width,c.height)})()}
+function beep(f,d){try{const A=window._ac||(window._ac=new (window.AudioContext||window.webkitAudioContext)());const o=A.createOscillator(),g=A.createGain();o.frequency.value=f;o.connect(g);g.connect(A.destination);g.gain.setValueAtTime(.15,A.currentTime);g.gain.exponentialRampToValueAtTime(.001,A.currentTime+d);o.start();o.stop(A.currentTime+d)}catch(e){}}
+function play(){const g=G();if(!g.qs.some(q=>q.t.trim()))return toast('Type at least one question first');g.teams.forEach(t=>t.s=0);save();qi=0;fin=false;theme(g.th);$('#stage').classList.add('on');document.body.style.overflow='hidden';startQ();addEventListener('keydown',keys)}
+const QS=()=>G().qs.filter(q=>q.t.trim());
+function startQ(){clearInterval(tmr);rev=false;left=G().sec;run=false;stage()}
+function stopStage(){clearInterval(tmr);$('#stage').classList.remove('on');document.body.style.overflow='';removeEventListener('keydown',keys);if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});render()}
+function tickT(){if(!run)return;left--;if(left<=5&&left>0)beep(660,.12);if(left<=0){left=0;run=false;clearInterval(tmr);beep(330,.6)}timerDraw()}
+function timerDraw(){const T=$('#tm');if(!T)return;const s=G().sec;T.classList.toggle('low',left<=5);T.querySelector('b').textContent=left;T.querySelector('.arc').setAttribute('stroke-dashoffset',2*Math.PI*44*(1-left/s))}
+function toggleT(){if(!G().sec||rev||fin)return;if(left<=0)left=G().sec;run=!run;clearInterval(tmr);if(run)tmr=setInterval(tickT,1000);stage()}
+function reveal(){if(fin)return;rev=!rev;run=false;clearInterval(tmr);if(rev)beep(880,.25);stage()}
+function next(d){if(fin){if(d<0){fin=false;qi=QS().length-1;startQ()}return}const n=qi+d;if(n<0)return;if(n>=QS().length){fin=true;clearInterval(tmr);stage();confetti();return}qi=n;startQ()}
+function award(i,amt){const t=G().teams[i];if(!t)return;const q=QS()[qi];t.s=Math.max(0,t.s+(amt??(q?q.p:1)));save();stage();const el=document.querySelectorAll('.team')[i];if(el){el.classList.add('bump');setTimeout(()=>el.classList.remove('bump'),300)}if((amt??1)>0)beep(990,.15)}
+function keys(e){if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')return;if(e.key===' '){e.preventDefault();toggleT()}else if(e.key==='r'||e.key==='R')reveal();else if(e.key==='ArrowRight')next(1);else if(e.key==='ArrowLeft')next(-1);else if(e.key==='Escape'&&!document.fullscreenElement)stopStage();else if(/^[1-6]$/.test(e.key))award(+e.key-1)}
+function stage(){const g=G(),L=QS(),q=L[qi],teams=g.teams;
+  const scores=`<div class="st-bot">${teams.map((t,i)=>`<div class="team" data-aw="${i}" title="Tap to give points"><div class="n">${esc(t.n)}</div><div class="s">${t.s}</div></div>`).join('')}</div>`;
+  if(fin){const R=[...teams].sort((a,b)=>b.s-a.s),top=R[0],tie=R.filter(t=>t.s===top.s).length>1;const ord=[R[1],R[0],R[2]].filter(Boolean),h={0:'34vh',1:'26vh',2:'20vh'};
+    $('#stage').innerHTML=`<div class="st-top"><b>${esc(g.title)}</b><span>Final scores</span></div><div class="st-main"><div class="winner">${tie?"It's a tie!":esc(top.n)+' wins!'}</div>
+     <div class="podium">${ord.map(t=>{const p=R.indexOf(t),rk=1+R.filter(x=>x.s>t.s).length;return`<div class="pod ${rk===1?'p1':''}" style="height:${h[rk-1]}"><b>${rk}</b><span>${esc(t.n)}</span><span style="font-weight:600">${t.s} pt${t.s===1?'':'s'}</span></div>`}).join('')}</div></div>
+     <div class="ctrl"><button id="c_back">← Last question</button><button class="main" id="c_again">Play again</button><button id="c_exit">Exit</button></div><div class="brand">PartyClickStudio</div>`;
+    $('#c_back').onclick=()=>next(-1);$('#c_again').onclick=()=>{teams.forEach(t=>t.s=0);save();qi=0;fin=false;startQ()};$('#c_exit').onclick=stopStage;return}
+  const mc=q.o.filter(Boolean).length>=2;
+  $('#stage').innerHTML=`<div class="st-top"><b>${esc(g.title)}</b><span>Question ${qi+1} of ${L.length}${q.p>1?' · '+q.p+' points':''}</span></div>
+   <div class="st-main"><div class="st-q">${esc(q.t)}</div>
+   ${mc?`<div class="st-opts">${q.o.map((o,j)=>o?`<div class="st-opt ${rev&&q.c>=0?(j===q.c?'ok':'no'):''}"><i>${'ABCD'[j]}</i>${esc(o)}</div>`:'').join('')}</div>`:''}
+   ${rev&&(q.a||(!mc))?`<div class="st-ans">${esc(q.a||'Ask the guest of honour!')}</div>`:''}
+   ${g.sec&&!rev?`<div class="timer" id="tm"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" stroke="rgba(255,255,255,.2)" stroke-width="9" fill="none"/><circle class="arc" cx="50" cy="50" r="44" stroke="var(--gold)" stroke-width="9" fill="none" stroke-linecap="round" stroke-dasharray="${2*Math.PI*44}" stroke-dashoffset="0"/></svg><b>${left}</b></div>`:''}</div>
+   ${scores}
+   <div class="ctrl"><button id="c_prev">← Back</button>${g.sec&&!rev?`<button id="c_t">${run?'Pause timer':left<=0?'Restart timer':'Start timer'}</button>`:''}<button class="main" id="c_rev">${rev?'Hide answer':'Reveal answer'}</button><button id="c_next">${qi===L.length-1?'Final scores →':'Next →'}</button><button id="c_fs">Full screen</button><button id="c_exit">Exit</button></div>
+   <div class="keys">Space timer · R reveal · ← → move · 1 to ${teams.length} give points to a team (tap a team on a touch screen; long-press to take a point back)</div>`;
+  timerDraw();
+  $('#c_prev').onclick=()=>next(-1);$('#c_next').onclick=()=>next(1);$('#c_rev').onclick=reveal;const ct=$('#c_t');if(ct)ct.onclick=toggleT;$('#c_exit').onclick=stopStage;
+  $('#c_fs').onclick=()=>{const el=document.documentElement;if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});else(el.requestFullscreen||el.webkitRequestFullscreen||(()=>toast('Full screen is not available here'))).call(el)};
+  document.querySelectorAll('[data-aw]').forEach(el=>{let lp=null,long=false;el.onpointerdown=()=>{long=false;lp=setTimeout(()=>{long=true;award(+el.dataset.aw,-1)},600)};el.onpointerup=el.onpointerleave=()=>clearTimeout(lp);el.onclick=()=>{if(!long)award(+el.dataset.aw)}})}
+render();
+
+</script>
+</body>
+</html>
