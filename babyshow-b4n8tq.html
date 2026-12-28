@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Oh Baby! Game Show</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#2a2350">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--d1:#2a2350;--d2:#3d3375;--a:#ff8fb8;--a2:#ffc2d7;--b:#7fd3ff;--g:#ffd76a;--ok:#5ee0a0;--ink:#2a2350}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#120f24;color:#fff;font-family:Fredoka,system-ui,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+input,select,textarea{font:inherit}
+#fit{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#120f24}
+#S{width:1600px;height:900px;flex:none;position:relative;overflow:hidden;transform-origin:center;background:radial-gradient(70% 80% at 50% 10%,var(--d2),var(--d1) 70%)}
+#S:before{content:"";position:absolute;inset:0;background:repeating-conic-gradient(from 0deg at 50% 115%,rgba(255,255,255,.045) 0 6deg,transparent 6deg 12deg);pointer-events:none}
+.bulbs{position:absolute;inset:14px;border-radius:34px;pointer-events:none;border:3px solid rgba(255,215,106,.35)}
+.bulbs i{position:absolute;width:12px;height:12px;border-radius:50%;background:#fff3c4;box-shadow:0 0 10px 3px rgba(255,215,106,.8);animation:bl 1.6s infinite}
+.bulbs i:nth-child(2n){animation-delay:.8s}
+@keyframes bl{50%{opacity:.25;box-shadow:none}}
+.scr{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding:52px 70px 150px}
+.top{position:absolute;top:44px;left:70px;right:70px;display:flex;justify-content:space-between;align-items:center;font-size:20px;color:#d9d3ff;z-index:3}
+.top b{font-weight:600;color:#fff}
+.tbtn{padding:8px 18px;border-radius:30px;background:rgba(255,255,255,.12);font-size:18px}
+.logo{font-weight:700;font-size:150px;line-height:.9;text-align:center;background:linear-gradient(180deg,#fff 10%,var(--a2) 45%,var(--a) 90%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 8px 0 rgba(0,0,0,.25)) drop-shadow(0 0 30px rgba(255,143,184,.45))}
+.logo small{display:block;font-size:68px;background:linear-gradient(180deg,#fff,var(--g));-webkit-background-clip:text;background-clip:text;margin-top:6px}
+.sub{font-size:34px;color:#e8e4ff;margin-top:18px}
+.big{padding:20px 46px;border-radius:60px;background:linear-gradient(180deg,#ffb3cf,var(--a));color:#4a1030;font-weight:700;font-size:34px;box-shadow:0 8px 0 #c2507e,0 18px 40px rgba(0,0,0,.35)}
+.big:active{transform:translateY(5px);box-shadow:0 3px 0 #c2507e}
+.big.y{background:linear-gradient(180deg,#ffe8a3,var(--g));color:#4a3500;box-shadow:0 8px 0 #c79a2c,0 18px 40px rgba(0,0,0,.35)}
+.big.b{background:linear-gradient(180deg,#c4ecff,var(--b));color:#0d3550;box-shadow:0 8px 0 #3d93bf,0 18px 40px rgba(0,0,0,.35)}
+.big.sm{font-size:24px;padding:13px 30px}
+.big.ghost{background:rgba(255,255,255,.12);color:#fff;box-shadow:none}
+.menu{display:grid;grid-template-columns:repeat(4,1fr);gap:26px;width:100%;margin-top:44px}
+.rc{border-radius:30px;padding:28px 22px 24px;text-align:center;background:rgba(255,255,255,.08);border:3px solid rgba(255,255,255,.15);transition:.2s;position:relative}
+.rc:hover{transform:translateY(-6px);border-color:var(--g)}
+.rc .n{font-size:20px;color:var(--g);letter-spacing:3px}
+.rc .t{font-size:36px;font-weight:600;margin:10px 0 8px;line-height:1.05}
+.rc .d{font-size:18px;color:#d9d3ff;line-height:1.35}
+.rc .ico{width:96px;height:96px;margin:0 auto 6px;border-radius:50%;display:grid;place-items:center;font-size:54px;background:radial-gradient(circle at 35% 30%,#fff,var(--a2))}
+.rc.done:after{content:"PLAYED";position:absolute;top:16px;right:16px;font-size:13px;letter-spacing:2px;background:var(--ok);color:#0c3b26;padding:3px 10px;border-radius:12px}
+h2{font-size:64px;font-weight:700;text-align:center;line-height:1.05}
+.rnd{font-size:24px;letter-spacing:6px;color:var(--g);text-align:center;margin-top:20px}
+.q{font-size:52px;font-weight:600;text-align:center;line-height:1.12;max-width:1300px;margin-top:6px}
+/* board */
+.board{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:column;grid-template-rows:repeat(3,1fr);gap:16px;width:1240px;margin-top:30px;padding:20px;border-radius:30px;background:rgba(0,0,0,.25);border:4px solid rgba(255,215,106,.5)}
+.tile{height:104px;perspective:800px}
+.tile .in{position:relative;width:100%;height:100%;transition:transform .7s cubic-bezier(.3,1.4,.5,1);transform-style:preserve-3d}
+.tile.op .in{transform:rotateX(180deg)}
+.tile .f,.tile .bk{position:absolute;inset:0;border-radius:18px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;align-items:center}
+.tile .f{background:linear-gradient(180deg,#5a4cb0,#40358a);border:3px solid #7d6fe0;justify-content:center}
+.tile .f span{width:68px;height:68px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,var(--a2));color:var(--ink);display:grid;place-items:center;font-size:40px;font-weight:700}
+.tile .bk{transform:rotateX(180deg);background:linear-gradient(180deg,#fff,#ffe7f0);color:var(--ink);padding:0 24px;justify-content:space-between;font-size:36px;font-weight:600;border:3px solid var(--a)}
+.tile .bk em{font-style:normal;background:var(--a);color:#fff;border-radius:14px;padding:4px 16px;font-size:34px}
+.tile.empty .f{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.1)}.tile.empty .f span{display:none}
+.bank{background:var(--g);color:#4a3500;border-radius:30px;padding:8px 26px;font-size:28px;font-weight:700}.bank small{font-size:16px;letter-spacing:2px;margin-right:8px}
+.ctl{display:flex;gap:16px;margin-top:26px;align-items:center;flex-wrap:wrap;justify-content:center}
+.strikes{display:flex;gap:10px}
+.strikes i{width:62px;height:62px;border-radius:14px;border:4px solid rgba(255,90,90,.35);display:grid;place-items:center;font-style:normal;font-size:46px;font-weight:700;color:transparent}
+.strikes i.on{color:#ff5a5a;border-color:#ff5a5a;background:rgba(255,90,90,.12)}
+.bigx{position:absolute;inset:0;display:grid;place-items:center;font-size:520px;font-weight:700;color:#ff4d4d;text-shadow:0 0 60px rgba(255,0,0,.6);pointer-events:none;opacity:0;z-index:20}
+.bigx.on{animation:bx .9s ease}
+@keyframes bx{0%{opacity:0;transform:scale(2)}20%{opacity:1;transform:scale(1)}75%{opacity:1}100%{opacity:0}}
+/* price */
+.item{display:flex;align-items:center;gap:46px;margin-top:40px;background:rgba(255,255,255,.08);border:3px solid rgba(255,255,255,.18);border-radius:40px;padding:34px 60px}
+.item .ic{width:220px;height:220px;border-radius:50%;display:grid;place-items:center;font-size:130px;background:radial-gradient(circle at 35% 30%,#fff,var(--a2));flex:none}
+.item .nm{font-size:54px;font-weight:600;line-height:1.1;max-width:640px}
+.item .hint{font-size:24px;color:#d9d3ff;margin-top:8px}
+.tag{margin-top:24px;font-size:96px;font-weight:700;color:var(--g);min-height:120px;text-shadow:0 6px 0 rgba(0,0,0,.25)}
+.tag.hide{color:rgba(255,255,255,.18)}
+/* mom dad */
+.md{display:flex;gap:40px;margin-top:46px}
+.mdb{width:380px;height:230px;border-radius:40px;display:grid;place-items:center;font-size:84px;font-weight:700;transition:.5s;border:6px solid transparent}
+.mdb.m{background:linear-gradient(180deg,#ffd0e1,var(--a));color:#5a1233}
+.mdb.d{background:linear-gradient(180deg,#d4f1ff,var(--b));color:#0d3550}
+.mdb.w{background:linear-gradient(180deg,#fff1c6,var(--g));color:#4a3500}
+.mdb.lose{opacity:.18;transform:scale(.9)}
+.mdb.win{border-color:#fff;transform:scale(1.08);box-shadow:0 0 60px rgba(255,255,255,.6)}
+.who{font-size:28px;color:var(--g);letter-spacing:4px;margin-top:30px}
+/* lightning */
+.clock{width:210px;height:210px;position:relative;margin-top:20px}
+.clock svg{width:100%;height:100%;transform:rotate(-90deg)}
+.clock b{position:absolute;inset:0;display:grid;place-items:center;font-size:82px;font-weight:700}
+.lq{font-size:60px;font-weight:600;margin-top:24px;text-align:center}
+.la{font-size:72px;font-weight:700;color:var(--g);min-height:90px;margin-top:10px}
+.cnt{font-size:28px;color:#d9d3ff;margin-top:6px}
+/* scores */
+.scores{position:absolute;left:0;right:0;bottom:30px;display:flex;justify-content:center;gap:22px;z-index:5}
+.sc{min-width:250px;border-radius:26px;padding:10px 20px 12px;text-align:center;background:rgba(0,0,0,.35);border:3px solid rgba(255,255,255,.18);transition:.3s}
+.sc .tn{font-size:20px;color:#e8e4ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:260px}
+.sc .tp{font-size:44px;font-weight:700;line-height:1}
+.sc.bump{transform:scale(1.12);border-color:var(--g)}
+.sc .adj{display:none;gap:8px;justify-content:center;margin-top:6px}
+.award .sc{cursor:pointer;border-color:var(--g);box-shadow:0 0 0 0 rgba(255,215,106,.6);animation:pu 1.4s infinite}
+@keyframes pu{50%{box-shadow:0 0 0 10px rgba(255,215,106,0)}}
+.awardlbl{position:absolute;bottom:150px;left:0;right:0;text-align:center;font-size:22px;color:var(--g);letter-spacing:3px;z-index:5}
+/* final */
+.podium{display:flex;align-items:flex-end;gap:30px;margin-top:40px}
+.pd{width:300px;text-align:center}
+.pd .bar{border-radius:26px 26px 0 0;background:linear-gradient(180deg,var(--a2),var(--a));display:grid;place-items:start center;padding-top:16px;font-size:60px;font-weight:700;color:#4a1030}
+.pd .nm{font-size:30px;font-weight:600;margin-bottom:10px}
+.pd.w .bar{background:linear-gradient(180deg,#fff1c6,var(--g));color:#4a3500}
+/* setup (scrollable page, not stage) */
+#setup{position:fixed;inset:0;overflow:auto;background:#f6f3ff;color:var(--ink);font-family:Poppins,system-ui,sans-serif;display:none;z-index:50}
+#setup.on{display:block}
+.sw{max-width:760px;margin:0 auto;padding:22px 16px 80px}
+.sw h1{font-family:Fredoka;font-size:34px;font-weight:700}
+.sw h3{font-family:Fredoka;font-size:22px;font-weight:600;margin:26px 0 8px}
+.card{background:#fff;border-radius:22px;padding:16px;box-shadow:0 4px 18px rgba(42,35,80,.08);margin-top:12px}
+.lb{display:block;font-size:12px;font-weight:600;color:#6b6496;margin:10px 0 4px}
+.ip{width:100%;border:2px solid #e4e0f5;border-radius:12px;padding:10px 12px;font-size:15px;color:var(--ink);background:#fff}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.g3{display:grid;grid-template-columns:2fr 1fr;gap:8px}
+.ans{display:grid;grid-template-columns:1fr 80px;gap:6px;margin-top:6px}
+.sbtn{display:inline-block;padding:11px 20px;border-radius:30px;background:var(--ink);color:#fff;font-weight:600;font-size:14px;font-family:Fredoka}
+.sbtn.l{background:#fff;color:var(--ink);border:2px solid var(--ink)}
+.seg{display:flex;gap:6px}.seg button{flex:1;padding:9px;border-radius:12px;border:2px solid #e4e0f5;font-weight:600;font-size:14px}.seg button.on{border-color:var(--ink);background:var(--ink);color:#fff}
+.note{font-size:13px;color:#6b6496;line-height:1.5}
+details{margin-top:10px;border:2px solid #eee;border-radius:14px;padding:10px 12px}
+summary{font-weight:600;cursor:pointer}
+.sbar{position:sticky;bottom:0;background:rgba(246,243,255,.96);padding:12px 0;display:flex;gap:8px;justify-content:center}
+.demo{position:absolute;left:0;right:0;top:0;background:var(--g);color:#4a3500;text-align:center;font-size:16px;padding:4px;z-index:9;font-weight:600}
+#fx{position:absolute;inset:0;pointer-events:none;z-index:30}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111;color:#fff;border-radius:20px;padding:10px 18px;font-size:14px;opacity:0;transition:.3s;z-index:90;pointer-events:none;font-family:Poppins}
+.toast.on{opacity:1}
+.fade{animation:fd .5s ease}
+@keyframes fd{from{opacity:0;transform:translateY(16px)}}
+.keys{position:absolute;bottom:8px;right:30px;font-size:13px;color:rgba(255,255,255,.35);z-index:6}
+</style>
+</head>
+<body>
+<div id="fit"><div id="S"><div class="bulbs" id="bulbs"></div><div id="view"></div><div class="bigx" id="bigx">X</div><canvas id="fx" width="1600" height="900"></canvas></div></div>
+<div id="setup"></div>
+<div class="toast" id="toast"></div>
+<script>
+const DEMO=false;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){toast('Could not save on this device')}}};
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2400)}
+const KEY=DEMO?'obg_demo':'obg_cfg',SKEY=DEMO?'obg_dst':'obg_st';
+const THEMES={pink:['Pink','#2a2350','#3d3375','#ff8fb8','#ffc2d7'],blue:['Blue','#14284d','#1f3d70','#7fc8ff','#c4e6ff'],sage:['Neutral','#1f3a33','#2d5248','#f2b8a0','#f7dccf'],lilac:['Lilac','#2b1f47','#463370','#c9a3ff','#e5d4ff']};
+const DEF={mom:'Emma',dad:'Jake',baby:'Baby Carter',theme:'pink',teams:['Team Pink','Team Blue'],
+ top:[{q:'Name something you need for a newborn',a:[['Diapers',35],['Car seat',20],['Crib',15],['Bottles',12],['Onesies',10],['Wipes',8]]},
+  {q:'Name something a new mom never gets enough of',a:[['Sleep',40],['Coffee',18],['Me time',14],['Help',12],['Hot meals',9],['Hugs',7]]},
+  {q:'Name something babies love to put in their mouth',a:[['Fingers',30],['Toys',22],['Their feet',16],['Pacifier',14],['Keys',10],['The TV remote',8]]},
+  {q:'Name a lullaby or song you sing to a baby',a:[['Twinkle Twinkle',34],['Rock-a-bye Baby',22],['Hush Little Baby',14],['You Are My Sunshine',12],['Itsy Bitsy Spider',10],['Old MacDonald',8]]},
+  {q:'Name something that keeps a baby awake at night',a:[['Hunger',32],['Wet diaper',22],['Teething',18],['Gas',12],['Noise',9],['Too hot or cold',7]]}],
+ price:[{i:'🧻',n:'Box of baby wipes (720 count)',p:22},{i:'🍼',n:'Baby bottles, 3 pack',p:25},{i:'😴',n:'Pacifiers, 2 pack',p:8},{i:'📷',n:'Baby monitor with camera',p:60},{i:'🚗',n:'Infant car seat',p:200},{i:'🧸',n:'Swaddle blankets, 3 pack',p:30},{i:'🛁',n:'Baby bathtub',p:30},{i:'🦷',n:'Teething toy',p:10}],
+ md:[{s:'Who will cry first at the birth?',a:''},{s:'Who will change the most diapers?',a:''},{s:'Who will buy way too many baby clothes?',a:''},{s:'Who will fall asleep during the night feed?',a:''},{s:'Who will be the strict parent?',a:''},{s:'Who will take 1,000 photos a day?',a:''},{s:'Who will get lost on the way to the hospital?',a:''},{s:'Who will spoil the baby the most?',a:''}],
+ lt:[['Baby kangaroo','Joey'],['Baby swan','Cygnet'],['Baby goat','Kid'],['Baby deer','Fawn'],['Baby owl','Owlet'],['Baby whale','Calf'],['Baby bear','Cub'],['Baby horse','Foal'],['Baby frog','Tadpole'],['Baby eagle','Eaglet'],['Baby hare','Leveret'],['Baby goose','Gosling']],
+ pts:{price:100,md:50,lt:10},ltSec:60};
+if(DEMO){DEF.md.forEach((x,i)=>x.a=['m','d','w','m','d','m','d','w'][i])}
+let C=store.get(KEY)||JSON.parse(JSON.stringify(DEF));
+let ST=store.get(SKEY)||fresh();
+function fresh(){return {scores:C.teams.map(()=>0),done:[],v:'title'}}
+const saveC=()=>store.set(KEY,C),saveS=()=>store.set(SKEY,ST);
+function theme(){const t=THEMES[C.theme]||THEMES.pink,r=document.documentElement.style;r.setProperty('--d1',t[1]);r.setProperty('--d2',t[2]);r.setProperty('--a',t[3]);r.setProperty('--a2',t[4])}
+/* fit */
+function fit(){const s=Math.min(innerWidth/1600,innerHeight/900);$('#S').style.transform=`scale(${s})`}
+addEventListener('resize',fit);
+(function(){const b=$('#bulbs');let h='';const W=1572,H=872;for(let i=0;i<26;i++){const x=20+i*(W-40)/25;h+=`<i style="left:${x}px;top:-8px"></i><i style="left:${x}px;bottom:-8px"></i>`}for(let i=1;i<14;i++){const y=i*H/14;h+=`<i style="top:${y}px;left:-8px"></i><i style="top:${y}px;right:-8px"></i>`}b.innerHTML=h})();
+/* sound */
+const SND={c:null,init(){if(!this.c)try{this.c=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}if(this.c&&this.c.state==='suspended')this.c.resume()},t(f,d=.2,v=.06,at=0,ty='triangle'){if(!this.c)return;const c=this.c,o=c.createOscillator(),g=c.createGain(),s=c.currentTime+at;o.type=ty;o.frequency.value=f;g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.0001,s+d);o.connect(g).connect(c.destination);o.start(s);o.stop(s+d+.05)},
+ ding(){[880,1320].forEach((f,i)=>this.t(f,.5,.07,i*.08,'sine'))},buzz(){this.t(110,.6,.09,0,'sawtooth');this.t(116,.6,.09,0,'square')},fan(){[523,659,784,1047,1319].forEach((f,i)=>this.t(f,.4,.06,i*.09))},tick(){this.t(1200,.04,.03,0,'square')},
+ win(){[[523,659,784],[587,740,880],[659,830,988,1319]].forEach((ch,i)=>ch.forEach(f=>this.t(f,.8,.04,i*.3)))},pop(){this.t(600,.08,.05);this.t(900,.08,.04,.05)}};
+const FX={p:[],r:0,x:null,burst(n=160){const cl=['#ff8fb8','#ffd76a','#7fd3ff','#ffffff','#5ee0a0'];for(let i=0;i<n;i++)this.p.push({x:Math.random()*1600,y:-20,vx:(Math.random()-.5)*5,vy:3+Math.random()*5,s:8+Math.random()*10,c:cl[i%5],a:Math.random()*6,va:(Math.random()-.5)*.3,l:1});if(!this.r){this.r=1;this.x=$('#fx').getContext('2d');this.loop()}},
+ loop(){const x=this.x;x.clearRect(0,0,1600,900);this.p.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.a+=p.va;if(p.y>700)p.l-=.02;x.globalAlpha=Math.max(0,p.l);x.fillStyle=p.c;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore()});this.p=this.p.filter(p=>p.l>0&&p.y<930);if(this.p.length)requestAnimationFrame(()=>this.loop());else{this.r=0;x.clearRect(0,0,1600,900)}}};
+/* scores */
+let awardMode=null;
+function scores(){return `${awardMode?`<div class="awardlbl">TAP THE TEAM THAT WINS ${awardMode.pts} POINTS</div>`:''}<div class="scores ${awardMode?'award':''}">${C.teams.map((t,i)=>`<button class="sc" data-t="${i}"><div class="tn">${esc(t)}</div><div class="tp" id="tp${i}">${ST.scores[i]||0}</div></button>`).join('')}</div>`}
+function bindScores(){document.querySelectorAll('.sc').forEach(b=>b.onclick=()=>{const i=+b.dataset.t;if(awardMode){const pts=awardMode.pts,cb=awardMode.cb;awardMode=null;add(i,pts);cb&&cb();}else{const v=prompt('Set the score for '+C.teams[i],ST.scores[i]||0);if(v!==null&&!isNaN(+v)){ST.scores[i]=+v;saveS();$('#tp'+i).textContent=+v}}})}
+function add(i,pts){const from=ST.scores[i]||0;ST.scores[i]=from+pts;saveS();SND.fan();const el=$('#tp'+i),bx=el.parentElement;bx.classList.add('bump');let k=0;const iv=setInterval(()=>{k++;el.textContent=Math.round(from+pts*k/15);if(k>=15){clearInterval(iv);setTimeout(()=>bx.classList.remove('bump'),300)}},35);document.querySelector('.awardlbl')?.remove();document.querySelector('.scores').classList.remove('award')}
+function askAward(pts,cb){if(!pts){cb&&cb();return}awardMode={pts,cb};const s=document.querySelector('.scores');s.outerHTML=scores();document.querySelector('.awardlbl')||0;bindScores()}
+const topBar=(title)=>`<div class="top"><button class="tbtn" id="home">&#8962; Rounds</button><div></div><button class="tbtn" id="setb">&#9881; Setup</button></div>`;
+function paint(html,title){awardMode=null;$('#view').innerHTML=`<div class="scr fade">${html}</div>${topBar(title)}${scores()}${DEMO?'<div class="demo">DEMO &middot; your copy is fully editable after purchase</div>':''}<div class="keys">Space = next &middot; X = wrong answer &middot; 1-6 = reveal</div>`;bindScores();$('#home').onclick=()=>{SND.init();go('menu')};$('#setb').onclick=openSetup}
+const R=[{k:'top',t:'Top Answers',ico:'🍼',d:'Guess the most popular answers on the board'},{k:'price',t:'Guess the Price',ico:'🏷️',d:'Who can guess the price of baby items?'},{k:'md',t:'Mom or Dad?',ico:'👶',d:'Who is more likely to... Hold up your paddle!'},{k:'lt',t:'Lightning Round',ico:'⚡',d:'Name the baby animal in 60 seconds'}];
+function go(v,arg){ST.v=v;saveS();clearInterval(LT.iv);({title:vTitle,menu:vMenu,intro:vIntro,top:vTop,price:vPrice,md:vMd,lt:vLt,final:vFinal})[v](arg)}
+function vTitle(){paint(`<div style="margin-top:40px" class="logo">Oh Baby!<small>Game Show</small></div><div class="sub">Celebrating ${esc(C.mom)}${C.dad?' &amp; '+esc(C.dad):''} &middot; ${esc(C.baby)}</div><div style="margin-top:46px;display:flex;gap:20px"><button class="big" id="go">Let's Play!</button></div>`);$('#go').onclick=()=>{SND.init();SND.win();go('menu')}}
+function vMenu(){paint(`<h2 style="margin-top:20px">Pick a round</h2><div class="menu">${R.map((r,i)=>`<button class="rc ${ST.done.includes(r.k)?'done':''}" data-r="${r.k}"><div class="ico">${r.ico}</div><div class="n">ROUND ${i+1}</div><div class="t">${r.t}</div><div class="d">${r.d}</div></button>`).join('')}</div><div style="margin-top:38px;display:flex;gap:20px"><button class="big y sm" id="fin">Final scores</button><button class="big ghost sm" id="rst">New game</button></div>`,'Oh Baby! Game Show');
+ document.querySelectorAll('.rc').forEach(b=>b.onclick=()=>{SND.init();SND.pop();go('intro',b.dataset.r)});$('#fin').onclick=()=>go('final');$('#rst').onclick=()=>{if(confirm('Start a new game? Scores go back to 0.')){ST=fresh();saveS();go('menu')}}}
+function vIntro(k){const i=R.findIndex(r=>r.k===k),r=R[i];const how={top:'Teams take turns guessing. Every right answer flips a tile. Three wrong answers and the other team can steal!',price:`Each team writes down a price. The closest guess wins ${C.pts.price} points.`,md:`Everyone holds up a Mom or Dad paddle. Teams with the right answer win ${C.pts.md} points.`,lt:`Each team gets ${C.ltSec} seconds. Every right answer is ${C.pts.lt} points!`}[k];
+ paint(`<div class="rnd" style="margin-top:50px">ROUND ${i+1}</div><div style="font-size:150px;margin-top:10px">${r.ico}</div><h2>${r.t}</h2><div class="sub" style="max-width:1100px;text-align:center;line-height:1.35">${how}</div><div style="margin-top:40px"><button class="big" id="st">Start round</button></div>`);$('#st').onclick=()=>{SND.init();go(k,0)}}
+/* top answers */
+let TB={};
+function vTop(n){const q=C.top[n];if(!q){finish('top');return}TB={n,open:[],strikes:0,bank:0};
+ const a=q.a.filter(x=>x[0]);
+ paint(`<div class="rnd" style="margin-top:22px">TOP ANSWERS &middot; ${n+1} OF ${C.top.length}</div><div class="q">${esc(q.q)}</div><div class="board">${[0,1,2,3,4,5].map(i=>a[i]?`<div class="tile" data-i="${i}"><div class="in"><div class="f"><span>${i+1}</span></div><div class="bk">${esc(a[i][0])}<em>${a[i][1]}</em></div></div></div>`:`<div class="tile empty"><div class="in"><div class="f"></div></div></div>`).join('')}</div>
+ <div class="ctl"><div class="bank"><small>BANK</small><span id="bank">0</span></div><div class="strikes">${[0,1,2].map(i=>`<i>X</i>`).join('')}</div><button class="big ghost sm" id="x">&#10007; Wrong</button><button class="big y sm" id="aw">Award points</button><button class="big ghost sm" id="all">Show all</button><button class="big sm" id="nx">Next question &rarr;</button></div>`,'Round 1 &middot; Top Answers');
+ document.querySelectorAll('.tile[data-i]').forEach(t=>t.onclick=()=>flip(+t.dataset.i));
+ $('#x').onclick=strike;$('#aw').onclick=()=>{if(!TB.bank){toast('Flip some answers first');return}askAward(TB.bank,()=>{TB.bank=0;$('#bank').textContent=0})};
+ $('#all').onclick=()=>a.forEach((_,i)=>flip(i,true));$('#nx').onclick=()=>go('top',n+1)}
+function flip(i,quiet){const t=document.querySelector(`.tile[data-i="${i}"]`);if(!t||t.classList.contains('op'))return;t.classList.add('op');SND.init();if(!quiet){SND.ding();TB.bank+=C.top[TB.n].a[i][1];const b=$('#bank');b.textContent=TB.bank;b.parentElement.animate([{transform:'scale(1.3)'},{transform:'scale(1)'}],{duration:400})}}
+function strike(){SND.init();SND.buzz();TB.strikes=Math.min(3,TB.strikes+1);document.querySelectorAll('.strikes i').forEach((e,i)=>e.classList.toggle('on',i<TB.strikes));const x=$('#bigx');x.textContent='X'.repeat(TB.strikes);x.classList.remove('on');void x.offsetWidth;x.classList.add('on');if(TB.strikes===3)setTimeout(()=>toast('3 strikes! The other team can steal'),700)}
+/* price */
+function vPrice(n){const it=C.price[n];if(!it){finish('price');return}
+ paint(`<div class="rnd" style="margin-top:30px">GUESS THE PRICE &middot; ${n+1} OF ${C.price.length}</div><div class="item"><div class="ic">${esc(it.i||'🎁')}</div><div><div class="nm">${esc(it.n)}</div><div class="hint">Write down your guess. Closest wins!</div></div></div><div class="tag hide" id="tag">$ ? ? ?</div><div class="ctl"><button class="big y" id="rv">Reveal the price</button><button class="big sm ghost" id="nx">Next item &rarr;</button></div>`,'Round 2 &middot; Guess the Price');
+ $('#rv').onclick=()=>{SND.init();const tg=$('#tag');tg.classList.remove('hide');let k=0;const iv=setInterval(()=>{k++;SND.tick();tg.textContent='$'+(k<20?Math.round(Math.random()*it.p*1.8):it.p);if(k>=20){clearInterval(iv);SND.fan();FX.burst(60);askAward(C.pts.price)}},60);$('#rv').style.visibility='hidden'};
+ $('#nx').onclick=()=>go('price',n+1)}
+/* mom or dad */
+function vMd(n){const it=C.md[n];if(!it){finish('md');return}
+ paint(`<div class="rnd" style="margin-top:30px">MOM OR DAD? &middot; ${n+1} OF ${C.md.length}</div><div class="q" style="margin-top:20px">${esc(it.s)}</div><div class="md"><div class="mdb m" id="bm">${esc(C.mom||'Mom')}</div><div class="mdb d" id="bd">${esc(C.dad||'Dad')}</div><div class="mdb w" id="bw" style="display:none">Both!</div></div><div class="who" id="who">PADDLES UP!</div><div class="ctl"><button class="big y" id="rv">Reveal</button><button class="big sm ghost" id="nx">Next &rarr;</button></div>`,'Round 3 &middot; Mom or Dad?');
+ $('#rv').onclick=()=>{SND.init();if(!it.a){$('#who').textContent='PARENTS, YOU TELL US!';SND.pop();return}const m={m:'#bm',d:'#bd',w:'#bw'};if(it.a==='w')$('#bw').style.display='grid';['m','d','w'].forEach(k=>$(m[k]).classList.add(k===it.a?'win':'lose'));$('#who').textContent='THE ANSWER IS...';SND.win();FX.burst(70);setTimeout(()=>askAward(C.pts.md),500);$('#rv').style.visibility='hidden'};
+ $('#nx').onclick=()=>go('md',n+1)}
+/* lightning */
+const LT={iv:null};
+function vLt(){LT.team=LT.team??0;LT.q=0;LT.got=0;LT.left=C.ltSec;LT.run=false;LT.list=[...C.lt].filter(x=>x[0]).sort(()=>Math.random()-.5);
+ paint(`<div class="rnd" style="margin-top:24px">LIGHTNING ROUND</div><div style="display:flex;gap:16px;margin-top:16px">${C.teams.map((t,i)=>`<button class="big sm ${i===LT.team?'y':'ghost'}" data-lt="${i}">${esc(t)}</button>`).join('')}</div>
+ <div class="clock"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="rgba(255,255,255,.15)" stroke-width="9"/><circle id="arc" cx="50" cy="50" r="44" fill="none" stroke="var(--g)" stroke-width="9" stroke-linecap="round" stroke-dasharray="276.5" stroke-dashoffset="0"/></svg><b id="sec">${C.ltSec}</b></div>
+ <div class="lq" id="lq">Name that baby animal!</div><div class="la" id="la"></div><div class="cnt" id="cnt">${esc(C.teams[LT.team])}: get ready</div>
+ <div class="ctl" id="lc"><button class="big y" id="go">Start the clock</button></div>`,'Round 4 &middot; Lightning');
+ document.querySelectorAll('[data-lt]').forEach(b=>b.onclick=()=>{if(LT.run)return;LT.team=+b.dataset.lt;vLt()});
+ $('#go').onclick=()=>{SND.init();LT.run=true;LT.end=Date.now()+C.ltSec*1000;$('#lc').innerHTML='<button class="big b" id="ok">&#10003; Correct</button><button class="big ghost" id="sk">Pass</button><button class="big ghost sm" id="rva">Show answer</button>';showQ();
+  $('#ok').onclick=()=>{LT.got++;SND.ding();$('#la').textContent=LT.list[LT.q%LT.list.length][1];setTimeout(()=>{LT.q++;showQ()},450)};$('#sk').onclick=()=>{SND.pop();LT.q++;showQ()};$('#rva').onclick=()=>{$('#la').textContent=LT.list[LT.q%LT.list.length][1]};
+  LT.iv=setInterval(()=>{const l=Math.max(0,Math.ceil((LT.end-Date.now())/1000));$('#sec').textContent=l;$('#arc').style.strokeDashoffset=276.5*(1-l/C.ltSec);if(l<=5&&l>0&&l!==LT.last){SND.tick();LT.last=l}if(l<=0){clearInterval(LT.iv);LT.run=false;SND.buzz();const pts=LT.got*C.pts.lt;$('#lq').textContent="Time's up!";$('#la').textContent=LT.got+' right = '+pts+' points';$('#lc').innerHTML='<button class="big y" id="sv">Add to '+esc(C.teams[LT.team])+'</button><button class="big ghost sm" id="nt">Next team</button><button class="big ghost sm" id="dn">Finish round</button>';
+   $('#sv').onclick=()=>{add(LT.team,pts);$('#sv').remove()};$('#nt').onclick=()=>{LT.team=(LT.team+1)%C.teams.length;vLt()};$('#dn').onclick=()=>finish('lt')}},200)}}
+function showQ(){const it=LT.list[LT.q%LT.list.length];$('#lq').textContent=it[0]+'?';$('#la').textContent='';$('#cnt').textContent=esc(C.teams[LT.team])+': '+LT.got+' right'}
+function finish(k){if(!ST.done.includes(k))ST.done.push(k);saveS();go(ST.done.length>=4?'final':'menu')}
+function vFinal(){const o=C.teams.map((t,i)=>({t,s:ST.scores[i]||0})).sort((a,b)=>b.s-a.s),mx=Math.max(1,o[0].s),tie=o.length>1&&o[0].s===o[1].s;
+ paint(`<div class="rnd" style="margin-top:20px">FINAL SCORES</div><h2 style="margin-top:6px">${tie?"It's a tie!":esc(o[0].t)+' wins!'}</h2><div class="podium">${o.map((x,i)=>`<div class="pd ${i===0&&!tie?'w':''}"><div class="nm">${esc(x.t)}</div><div class="bar" style="height:${110+260*x.s/mx}px">${x.s}</div></div>`).join('')}</div><div style="margin-top:28px;display:flex;gap:18px"><button class="big ghost sm" id="bk">Back to rounds</button></div>`,'Oh Baby! Game Show');
+ setTimeout(()=>{SND.init();SND.win();FX.burst(220)},300);$('#bk').onclick=()=>go('menu');document.querySelector('.scores').style.display='none'}
+/* keyboard */
+addEventListener('keydown',e=>{if($('#setup').classList.contains('on')||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;const v=ST.v;
+ if(v==='top'){if(/^[1-6]$/.test(e.key))flip(+e.key-1);if(e.key==='x'||e.key==='X')strike();if(e.key===' '){e.preventDefault();$('#nx').click()}}
+ else if(v==='price'||v==='md'){if(e.key===' '||e.key==='Enter'){e.preventDefault();const r=$('#rv');(r&&r.style.visibility!=='hidden'?r:$('#nx')).click()}}
+ else if(v==='lt'){if(e.key===' '||e.key==='Enter'){e.preventDefault();($('#ok')||$('#go')||{click(){}}).click()}if(e.key==='p'&&$('#sk'))$('#sk').click()}
+ else if(e.key===' '||e.key==='Enter'){e.preventDefault();if(v==='title')go('menu');else if(v==='intro')$('#st').click()}});
+/* setup */
+function openSetup(){const s=$('#setup');s.classList.add('on');drawSetup()}
+function drawSetup(){const s=$('#setup');
+ s.innerHTML=`<div class="sw"><h1>Game setup</h1><p class="note">Change anything you like. It saves on this device as you type. Show the game on a TV by connecting a laptop, or casting / screen mirroring a tablet or phone.</p>
+ <h3>The parents-to-be</h3><div class="card"><div class="g2"><div><label class="lb">Mom's name</label><input class="ip" data-k="mom" value="${esc(C.mom)}"></div><div><label class="lb">Dad / partner's name</label><input class="ip" data-k="dad" value="${esc(C.dad)}"></div></div><label class="lb">Baby's name (or "Baby Smith")</label><input class="ip" data-k="baby" value="${esc(C.baby)}">
+ <label class="lb">Color theme</label><div class="seg" id="th">${Object.entries(THEMES).map(([k,t])=>`<button class="${C.theme===k?'on':''}" data-th="${k}">${t[0]}</button>`).join('')}</div></div>
+ <h3>Teams</h3><div class="card">${C.teams.map((t,i)=>`<div class="g3" style="margin-top:6px"><input class="ip" data-team="${i}" value="${esc(t)}"><button class="sbtn l" data-rt="${i}" ${C.teams.length<3?'disabled style="opacity:.4"':''}>Remove</button></div>`).join('')}${C.teams.length<4?'<button class="sbtn" id="addt" style="margin-top:10px">+ Add a team</button>':''}<p class="note" style="margin-top:8px">2 to 4 teams. Tip: tap a team score on the game screen to fix it by hand.</p></div>
+ <h3>Round 3: Mom or Dad? answers</h3><div class="card"><p class="note">Ask the parents before the party, then pick the right answer for each question.</p>${C.md.map((x,i)=>`<div style="margin-top:12px"><input class="ip" data-md="${i}" value="${esc(x.s)}"><div class="seg" style="margin-top:6px">${[['m','Mom'],['d','Dad'],['w','Both'],['','Not set']].map(([k,l])=>`<button class="${x.a===k?'on':''}" data-mda="${i}" data-v="${k}">${l}</button>`).join('')}</div></div>`).join('')}</div>
+ <h3>Round 1: Top Answers</h3><div class="card">${C.top.map((q,i)=>`<details><summary>${esc(q.q)}</summary><label class="lb">Question</label><input class="ip" data-tq="${i}" value="${esc(q.q)}">${q.a.map((a,j)=>`<div class="ans"><input class="ip" data-ta="${i}.${j}" placeholder="Answer ${j+1}" value="${esc(a[0])}"><input class="ip" type="number" data-tp="${i}.${j}" value="${a[1]}"></div>`).join('')}</details>`).join('')}<p class="note" style="margin-top:8px">Answers with points. Leave an answer empty to hide that tile.</p></div>
+ <h3>Round 2: Guess the Price</h3><div class="card">${C.price.map((p,i)=>`<div class="ans" style="grid-template-columns:60px 1fr 90px"><input class="ip" data-pi="${i}" value="${esc(p.i)}" style="text-align:center"><input class="ip" data-pn="${i}" value="${esc(p.n)}"><input class="ip" type="number" data-pp="${i}" value="${p.p}"></div>`).join('')}<p class="note" style="margin-top:8px">Prices are examples in US dollars. Check them at your favorite store and change them to match.</p></div>
+ <h3>Round 4: Lightning Round</h3><div class="card"><div class="g2"><div><label class="lb">Seconds per team</label><input class="ip" type="number" id="lts" value="${C.ltSec}"></div><div><label class="lb">Points per right answer</label><input class="ip" type="number" id="ltp" value="${C.pts.lt}"></div></div>${C.lt.map((x,i)=>`<div class="ans" style="grid-template-columns:1fr 1fr"><input class="ip" data-lq="${i}" value="${esc(x[0])}"><input class="ip" data-la="${i}" value="${esc(x[1])}"></div>`).join('')}</div>
+ <h3>Backup</h3><div class="card"><p class="note">Save your questions to a file, so you can load them on another device.</p><div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="sbtn l" id="exp">Save backup file</button><label class="sbtn l">Load backup<input type="file" id="imp" accept=".json" hidden></label><button class="sbtn l" id="def">Reset to the default questions</button></div></div>
+ <div class="sbar"><button class="sbtn" id="close">Save and back to the game</button></div></div>`;
+ const v=e=>e.value;
+ s.querySelectorAll('[data-k]').forEach(e=>e.oninput=()=>{C[e.dataset.k]=v(e);saveC()});
+ s.querySelectorAll('[data-th]').forEach(e=>e.onclick=()=>{C.theme=e.dataset.th;saveC();theme();drawSetup()});
+ s.querySelectorAll('[data-team]').forEach(e=>e.oninput=()=>{C.teams[+e.dataset.team]=v(e)||'Team '+(+e.dataset.team+1);saveC()});
+ s.querySelectorAll('[data-rt]').forEach(e=>e.onclick=()=>{if(C.teams.length<3)return;const i=+e.dataset.rt;C.teams.splice(i,1);ST.scores.splice(i,1);saveC();saveS();drawSetup()});
+ if($('#addt'))$('#addt').onclick=()=>{C.teams.push('Team '+(C.teams.length+1));ST.scores.push(0);saveC();saveS();drawSetup()};
+ s.querySelectorAll('[data-md]').forEach(e=>e.oninput=()=>{C.md[+e.dataset.md].s=v(e);saveC()});
+ s.querySelectorAll('[data-mda]').forEach(e=>e.onclick=()=>{C.md[+e.dataset.mda].a=e.dataset.v;saveC();e.parentElement.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===e))});
+ s.querySelectorAll('[data-tq]').forEach(e=>e.oninput=()=>{C.top[+e.dataset.tq].q=v(e);saveC()});
+ s.querySelectorAll('[data-ta]').forEach(e=>e.oninput=()=>{const[i,j]=e.dataset.ta.split('.');C.top[i].a[j][0]=v(e);saveC()});
+ s.querySelectorAll('[data-tp]').forEach(e=>e.oninput=()=>{const[i,j]=e.dataset.tp.split('.');C.top[i].a[j][1]=+v(e)||0;saveC()});
+ s.querySelectorAll('[data-pi]').forEach(e=>e.oninput=()=>{C.price[+e.dataset.pi].i=v(e);saveC()});
+ s.querySelectorAll('[data-pn]').forEach(e=>e.oninput=()=>{C.price[+e.dataset.pn].n=v(e);saveC()});
+ s.querySelectorAll('[data-pp]').forEach(e=>e.oninput=()=>{C.price[+e.dataset.pp].p=+v(e)||0;saveC()});
+ s.querySelectorAll('[data-lq]').forEach(e=>e.oninput=()=>{C.lt[+e.dataset.lq][0]=v(e);saveC()});
+ s.querySelectorAll('[data-la]').forEach(e=>e.oninput=()=>{C.lt[+e.dataset.la][1]=v(e);saveC()});
+ $('#lts').oninput=e=>{C.ltSec=Math.max(10,Math.min(300,+e.target.value||60));saveC()};$('#ltp').oninput=e=>{C.pts.lt=+e.target.value||10;saveC()};
+ $('#exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({obg:1,C})],{type:'application/json'}));a.download='oh-baby-game-show-backup.json';a.click();toast('Backup saved')};
+ $('#imp').onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text());if(!j.obg)throw 0;C=j.C;saveC();ST.scores=C.teams.map((_,i)=>ST.scores[i]||0);saveS();theme();drawSetup();toast('Backup loaded')}catch(x){toast('This is not a game backup file')}};
+ $('#def').onclick=()=>{if(confirm('Reset all questions and names to the defaults?')){C=JSON.parse(JSON.stringify(DEF));saveC();ST=fresh();saveS();theme();drawSetup()}};
+ $('#close').onclick=()=>{s.classList.remove('on');ST.scores=C.teams.map((_,i)=>ST.scores[i]||0);go(ST.v==='final'?'final':'menu')}}
+/* boot */
+theme();fit();
+const V=ST.v;go(['title','menu','final'].includes(V)?V:(V==='intro'?'menu':'menu'));if(!store.get(SKEY+'_seen')){store.set(SKEY+'_seen',1);go('title')}
+</script>
+</body>
+</html>
